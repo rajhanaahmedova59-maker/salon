@@ -161,7 +161,7 @@
             ? `<div class="ms-salon-pin">
                  <div class="field">
                    <label for="${uid}-salon-pin">PIN салона *</label>
-                   <input id="${uid}-salon-pin" name="salon_pin" type="password" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="••••" />
+                   <input id="${uid}-salon-pin" name="salon_pin" type="password" inputmode="numeric" maxlength="20" autocomplete="off" placeholder="••••" />
                  </div>
                  <small>Добавить мастера может только салон — спросите PIN у владельца.</small>
                </div>`

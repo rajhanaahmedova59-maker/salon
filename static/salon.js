@@ -92,6 +92,7 @@ function showOwnerLogin() {
 
 
 async function loadOwnerReport() {
+  if (owner.token) loadOwnerFaqs(); // счётчик новых вопросов на вкладке
   let from = owner.from;
   let to = owner.to;
   if (owner.period !== "custom") {
@@ -626,6 +627,64 @@ function setupSettings() {
   });
 }
 
+/* ---------- Вопросы с сайта (модерация) ---------- */
+
+async function loadOwnerFaqs() {
+  const list = document.getElementById("faq-mod-list");
+  try {
+    const { faqs } = await ownerFetch("/api/owner/faqs");
+    const pending = faqs.filter((f) => !f.is_answered).length;
+    document.getElementById("faq-pending-count").textContent = pending ? `(${pending})` : "";
+    if (!list) return;
+    if (!faqs.length) {
+      list.innerHTML = `<div class="empty-state"><strong>Вопросов пока нет.</strong></div>`;
+      return;
+    }
+    list.innerHTML = faqs
+      .map(
+        (f) => `
+        <div class="faq-mod-item ${f.is_answered ? "" : "pending"}" data-id="${f.id}">
+          <div class="faq-mod-meta">${esc(f.topic)} · ${esc(f.asked_by || "Гость")} · ${esc((f.created_at || "").replace("T", " ").slice(0, 16))}
+            · <strong>${f.is_answered ? "Опубликован" : "Ждёт ответа"}</strong></div>
+          <div class="faq-mod-q">${esc(f.question)}</div>
+          <textarea maxlength="2000" placeholder="Ответ салона">${esc(f.answer || "")}</textarea>
+          <div class="faq-mod-actions">
+            <button type="button" class="btn-olx-primary" data-act="publish">${f.is_answered ? "Сохранить ответ" : "Ответить и опубликовать"}</button>
+            ${f.is_answered ? `<button type="button" class="btn-olx-outline-sm" data-act="hide">Скрыть с сайта</button>` : ""}
+            <button type="button" class="btn-olx-outline-sm" data-act="delete">Удалить</button>
+          </div>
+        </div>`
+      )
+      .join("");
+  } catch (err) {
+    showToast(err.message);
+  }
+}
+
+function setupOwnerFaqs() {
+  document.getElementById("faq-mod-list").addEventListener("click", async (e) => {
+    const btn = e.target.closest("button[data-act]");
+    if (!btn) return;
+    const item = btn.closest(".faq-mod-item");
+    const id = item.dataset.id;
+    const answer = item.querySelector("textarea").value.trim();
+    try {
+      if (btn.dataset.act === "delete") {
+        if (!confirm("Удалить этот вопрос?")) return;
+        await ownerFetch(`/api/owner/faqs/${id}`, { method: "DELETE" });
+        showToast("Вопрос удалён");
+      } else {
+        const publish = btn.dataset.act === "publish";
+        const res = await ownerFetch(`/api/owner/faqs/${id}`, { method: "PATCH", body: JSON.stringify({ answer, publish }) });
+        showToast(res.message);
+      }
+      await loadOwnerFaqs();
+    } catch (err) {
+      showToast(err.message);
+    }
+  });
+}
+
 /* ---------- Excel ---------- */
 
 function currentRangeParams() {
@@ -677,14 +736,17 @@ function setupOwnerReport() {
       document.getElementById("tab-analytics").classList.toggle("hidden", owner.tab !== "analytics");
       document.getElementById("tab-masters").classList.toggle("hidden", owner.tab !== "masters");
       document.getElementById("tab-settings").classList.toggle("hidden", owner.tab !== "settings");
-      // период не нужен для списка мастеров и настроек
-      document.querySelector(".owner-filters").classList.toggle("hidden", owner.tab === "masters" || owner.tab === "settings");
+      document.getElementById("tab-faqs").classList.toggle("hidden", owner.tab !== "faqs");
+      // период не нужен для списка мастеров, настроек и вопросов
+      document.querySelector(".owner-filters").classList.toggle("hidden", ["masters", "settings", "faqs"].includes(owner.tab));
       if (owner.tab === "masters") loadMasters();
       if (owner.tab === "settings") loadSettings();
+      if (owner.tab === "faqs") loadOwnerFaqs();
     });
   });
   setupMastersTab();
   setupSettings();
+  setupOwnerFaqs();
   document.getElementById("owner-export-btn").addEventListener("click", downloadExcel);
 
   document.getElementById("owner-login-form").addEventListener("submit", async (e) => {

@@ -12,8 +12,18 @@ import os
 import threading
 import urllib.request
 
-TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
-SALON_CHAT = os.environ.get("TELEGRAM_SALON_CHAT", "").strip()
+TOKEN = ""
+SALON_CHAT = ""
+
+
+def reload_config() -> None:
+    """Перечитать токен и chat id (app.py вызывает после загрузки .env)."""
+    global TOKEN, SALON_CHAT
+    TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
+    SALON_CHAT = os.environ.get("TELEGRAM_SALON_CHAT", "").strip()
+
+
+reload_config()
 
 # для тестов: сюда складываются сообщения вместо отправки
 sent_log: list[tuple[str, str]] = []

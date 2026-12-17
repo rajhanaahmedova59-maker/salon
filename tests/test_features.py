@@ -12,7 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import app as sayram_app  # noqa: E402
 import notify  # noqa: E402
-from test_app import DummyServer, InMemoryRequest  # noqa: E402
+from test_app import TEST_PINS, DummyServer, InMemoryRequest, make_visit_past  # noqa: E402
 
 PNG = "data:image/png;base64," + base64.b64encode(b"\x89PNG\r\n\x1a\n" + b"0" * 32).decode()
 PHONE = "+7 701 555 44 33"
@@ -23,6 +23,7 @@ class FeatureTests(unittest.TestCase):
         self.tmpdir = tempfile.TemporaryDirectory()
         self.db_path = Path(self.tmpdir.name) / "test.db"
         sayram_app.init_db(self.db_path)
+        sayram_app.seed_demo(self.db_path, pins=TEST_PINS)
         self.handler_cls = sayram_app.make_handler(self.db_path)
         self.day = (date.today() + timedelta(days=3)).isoformat()
         # предсказуемые скидки: по умолчанию выключены
@@ -77,6 +78,7 @@ class FeatureTests(unittest.TestCase):
                 "booking_time": time,
                 "client_name": "Тест Клиентова",
                 "client_phone": phone,
+                "consent": True,
             },
         )
 
@@ -209,7 +211,11 @@ class FeatureTests(unittest.TestCase):
         self.assertEqual(st, 409)
 
         token = self.login("iroda", "1111")
-        self.request("PATCH", f"/api/stylist/bookings/{bid}", {"status": "completed"}, token)
+        st, _ = self.request("PATCH", f"/api/stylist/bookings/{bid}", {"status": "completed"}, token)
+        self.assertEqual(st, 409)  # визит ещё не наступил — отметить нельзя, отзыв тоже
+        make_visit_past(self.db_path, bid)
+        st, _ = self.request("PATCH", f"/api/stylist/bookings/{bid}", {"status": "completed"}, token)
+        self.assertEqual(st, 200)
         st, _ = self.request("POST", "/api/my-booking/review", {"code": code, "phone": PHONE, "rating": 9})
         self.assertEqual(st, 400)
         st, _ = self.request(
@@ -249,7 +255,9 @@ class FeatureTests(unittest.TestCase):
         _, first = self.book(svc["id"], "10:00")
         self.assertEqual(first["booking"]["discount_pct"], 0)
         token = self.login("iroda", "1111")
-        self.request("PATCH", f"/api/stylist/bookings/{first['booking']['id']}", {"status": "completed"}, token)
+        make_visit_past(self.db_path, first["booking"]["id"])
+        st, _ = self.request("PATCH", f"/api/stylist/bookings/{first['booking']['id']}", {"status": "completed"}, token)
+        self.assertEqual(st, 200)
         _, second = self.book(svc["id"], "14:00", phone="8 701 555 44 33")  # тот же номер в другом формате
         self.assertEqual(second["booking"]["discount_pct"], 10)
         self.assertIn("визит", second["booking"]["discount_reason"])

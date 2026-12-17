@@ -10,7 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/styles.css?v=19" />
   <link rel="stylesheet" href="/theme.css?v=5" />
-  <link rel="stylesheet" href="/features.css?v=1" />
+  <link rel="stylesheet" href="/features.css?v=2" />
 </head>
 <body class="salon-page">
   <header class="olx-header">
@@ -36,7 +36,7 @@
         <form id="owner-login-form" class="login-form">
           <div class="field">
             <label for="owner-pin">PIN салона</label>
-            <input id="owner-pin" type="password" inputmode="numeric" autocomplete="off" required placeholder="••••" />
+            <input id="owner-pin" type="password" inputmode="numeric" autocomplete="off" required placeholder="••••••" />
           </div>
           <div id="owner-login-error" class="alert-error hidden"></div>
           <button type="submit" class="btn-olx-primary full-width">Открыть отчёт</button>
@@ -76,6 +76,13 @@
           <button type="button" class="owner-tab" data-tab="analytics" role="tab">Аналитика</button>
           <button type="button" class="owner-tab" data-tab="masters" role="tab">Мастера</button>
           <button type="button" class="owner-tab" data-tab="settings" role="tab">Контакты и скидки</button>
+          <button type="button" class="owner-tab" data-tab="faqs" role="tab">Вопросы <span id="faq-pending-count" class="owner-muted"></span></button>
+        </div>
+
+        <div id="tab-faqs" class="hidden">
+          <h3 class="owner-subtitle">Вопросы с сайта</h3>
+          <p class="ms-help">Новый вопрос не виден на сайте, пока вы не ответите и не опубликуете его. Спам просто удаляйте.</p>
+          <div id="faq-mod-list"></div>
         </div>
 
         <div id="tab-settings" class="hidden">
@@ -213,7 +220,7 @@
   </main>
 
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
-  <script src="/master-form.js?v=3"></script>
-  <script src="/salon.js?v=6"></script>
+  <script src="/master-form.js?v=4"></script>
+  <script src="/salon.js?v=7"></script>
 </body>
 </html>

@@ -106,6 +106,18 @@ function updateHeroStats(allStylists) {
   document.getElementById("stat-free-stylists").textContent = String(freeCount);
   document.getElementById("stat-free-slots").textContent = String(freeSlots);
   if (typeof updateHeroRating === "function") updateHeroRating(allStylists);
+
+  // фото в главном баннере — из каталога (по id), а не по имени файла с логином мастера
+  const preferred = [3, 1, 2];
+  const withPhoto = allStylists.filter((s) => s.photo);
+  withPhoto.sort((a, b) => {
+    const ia = preferred.indexOf(a.id), ib = preferred.indexOf(b.id);
+    return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
+  });
+  document.querySelectorAll("img[data-hero-photo]").forEach((img) => {
+    const s = withPhoto[Number(img.dataset.heroPhoto)];
+    if (s && img.getAttribute("src") !== s.photo) img.src = s.photo;
+  });
 }
 
 function getProcessedStylists() {
@@ -130,7 +142,7 @@ const SVG_ICONS = {
   dot: `<svg width="8" height="8" viewBox="0 0 10 10" fill="currentColor" aria-hidden="true"><circle cx="5" cy="5" r="5"></circle></svg>`,
 };
 
-// Сервер отдаёт в stylist.photo загруженное фото или встроенное /images/<логин>.jpg
+// Сервер отдаёт в stylist.photo адрес фото по id мастера: /api/stylists/<id>/photo
 function getStylistPhoto(stylist) {
   return stylist.photo || "";
 }
@@ -564,6 +576,8 @@ async function handleBookingSubmit(e) {
   if (!state.booking.time) return showError("Выберите свободное время (или другой день).");
   if (clientName.length < 2) return showError("Укажите ваше имя.");
   if (!phoneIsComplete(clientPhone)) return showError("Укажите телефон полностью: +7 7XX XXX XX XX.");
+  if (!document.getElementById("client-consent").checked)
+    return showError("Отметьте согласие на обработку имени и телефона — без него запись невозможна.");
 
   submitBtn.disabled = true;
   submitBtn.textContent = "Записываем…";
@@ -578,6 +592,7 @@ async function handleBookingSubmit(e) {
         client_name: clientName,
         client_phone: clientPhone,
         note: "",
+        consent: true,
       }),
     });
 
@@ -661,7 +676,7 @@ async function handleAskSubmit(e) {
     });
     document.getElementById("ask-form").reset();
     await loadFaqs();
-    showToast("Ваш вопрос успешно добавлен!");
+    showToast("Спасибо! Вопрос отправлен салону — он появится на сайте вместе с ответом.");
   } catch (err) {
     showToast(err.message);
   }
@@ -902,14 +917,16 @@ function renderStylistDashboard(stylist, bookings, expenses = []) {
               ${esc(b.booking_code)} • ${esc(b.booking_date)} ${esc(b.booking_time)}${b.duration_min ? `–${endTime(b.booking_time, b.duration_min)}` : ""} • ${esc(b.service_name)} (${formatPrice(b.price)}${b.discount_pct ? `, скидка ${b.discount_pct}%` : ""})
             </div>
             ${b.status === "cancelled" && b.cancelled_by === "client" ? `<div class="client-meta">Клиент отменил запись сам</div>` : ""}
+            ${b.status === "cancelled" && b.cancelled_by !== "client" ? `<div class="client-meta">Отменено вами — сообщите клиенту через WhatsApp</div>` : ""}
             ${b.note ? `<div class="client-meta">Комментарий: ${esc(b.note)}</div>` : ""}
           </div>
           <div class="client-actions">
             <span class="badge ${badge.cls}">${badge.text}</span>
+            ${clientWhatsAppLink(b)}
             ${
               b.status === "confirmed"
                 ? `
-                  <button class="mini-btn done" data-booking-id="${b.id}" data-status="completed" type="button">Выполнено</button>
+                  ${visitStarted(b) ? `<button class="mini-btn done" data-booking-id="${b.id}" data-status="completed" type="button">Выполнено</button>` : ""}
                   <button class="mini-btn cancel" data-booking-id="${b.id}" data-status="cancelled" type="button">Отменить</button>
                 `
                 : ""
@@ -920,8 +937,10 @@ function renderStylistDashboard(stylist, bookings, expenses = []) {
     })
     .join("");
 
-  listEl.querySelectorAll(".mini-btn").forEach((btn) => {
+  listEl.querySelectorAll(".mini-btn[data-status]").forEach((btn) => {
     btn.addEventListener("click", async () => {
+      const cancelling = btn.dataset.status === "cancelled";
+      if (cancelling && !confirm("Отменить запись? Клиенту нужно будет сообщить об этом.")) return;
       try {
         await apiFetch(`/api/stylist/bookings/${btn.dataset.bookingId}`, {
           method: "PATCH",
@@ -929,12 +948,37 @@ function renderStylistDashboard(stylist, bookings, expenses = []) {
         });
         await loadStylistDashboard();
         await loadStylists();
-        showToast("Статус записи обновлён");
+        showToast(cancelling ? "Запись отменена. Сообщите клиенту — кнопка WhatsApp рядом с записью." : "Статус записи обновлён");
       } catch (err) {
         showToast(err.message);
       }
     });
   });
+}
+
+/** Визит уже начался — только тогда его можно отметить выполненным (так же проверяет сервер). */
+function visitStarted(b) {
+  return `${b.booking_date}T${b.booking_time}` <= `${toLocalIso(new Date())}T${new Date().toTimeString().slice(0, 5)}`;
+}
+
+/** Кнопка «WhatsApp» с готовым текстом для клиента: напоминание или сообщение об отмене. */
+function clientWhatsAppLink(b) {
+  let digits = String(b.client_phone || "").replace(/\D/g, "");
+  if (digits.length === 11 && digits.startsWith("8")) digits = "7" + digits.slice(1);
+  if (digits.length === 10) digits = "7" + digits;
+  if (digits.length !== 11) return "";
+  const when = `${b.booking_date} ${b.booking_time}`;
+  let text;
+  if (b.status === "cancelled") {
+    if (b.cancelled_by === "client") return "";
+    text = `Здравствуйте, ${b.client_name}! К сожалению, ваша запись ${b.booking_code} на ${when} (${b.service_name}) в SAYRAM STYLE отменена. Напишите, пожалуйста, — подберём другое удобное время.`;
+  } else if (b.status === "confirmed") {
+    text = `Здравствуйте, ${b.client_name}! Напоминаем о записи ${b.booking_code} на ${when} (${b.service_name}) в SAYRAM STYLE. Ждём вас!`;
+  } else {
+    return "";
+  }
+  const href = `https://wa.me/${digits}?text=${encodeURIComponent(text)}`;
+  return `<a class="mini-btn wa" href="${esc(href)}" target="_blank" rel="noopener">WhatsApp</a>`;
 }
 
 function endTime(start, minutes) {

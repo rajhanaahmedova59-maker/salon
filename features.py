@@ -56,6 +56,8 @@ def migrate(conn: sqlite3.Connection) -> None:
     _add_column(conn, "bookings", "discount_pct", "INTEGER NOT NULL DEFAULT 0")
     _add_column(conn, "bookings", "discount_reason", "TEXT NOT NULL DEFAULT ''")
     _add_column(conn, "bookings", "cancelled_by", "TEXT NOT NULL DEFAULT ''")
+    # когда клиент дал согласие на обработку имени и телефона
+    _add_column(conn, "bookings", "consent_at", "TEXT NOT NULL DEFAULT ''")
 
     _add_column(conn, "stylists", "is_active", "INTEGER NOT NULL DEFAULT 1")
     _add_column(conn, "stylists", "whatsapp", "TEXT NOT NULL DEFAULT ''")
@@ -158,7 +160,7 @@ def client_view(conn: sqlite3.Connection, b: sqlite3.Row) -> dict:
         "cancelled_by": b["cancelled_by"],
         "can_cancel": bool(changeable),
         "can_reschedule": bool(changeable and stylist and stylist["is_active"]),
-        "can_review": b["status"] == "completed" and review is None,
+        "can_review": b["status"] == "completed" and review is None and starts <= datetime.now(),
         "review": dict(review) if review else None,
     }
 
@@ -605,7 +607,7 @@ def my_booking_review(h, query):
         b = _find_client_booking(h, conn, data)
         if not b:
             return
-        if b["status"] != "completed":
+        if b["status"] != "completed" or booking_start(b) > datetime.now():
             h.send_json(HTTPStatus.CONFLICT, {"error": "Отзыв можно оставить после визита, когда мастер отметит его выполненным"})
             return
         try:
@@ -995,7 +997,7 @@ def owner_reset_pin(h, query, sid):
         conn.commit()
     finally:
         conn.close()
-    h.guard.succeeded(("stylist", stylist["username"]))  # снимаем блокировку после неудачных попыток
+    h.account_guard.succeeded(("stylist", stylist["username"]))  # снимаем общую блокировку аккаунта
     h.send_json(
         HTTPStatus.OK,
         {"ok": True, "username": stylist["username"], "pin": pin, "message": f"Новый PIN для {stylist['name']}: {pin}"},
@@ -1078,6 +1080,77 @@ def owner_save_settings(h, query):
     finally:
         conn.close()
     h.send_json(HTTPStatus.OK, {"settings": settings, "message": "Настройки сохранены"})
+
+
+# ---------- Модерация вопросов FAQ ----------
+
+
+def faq_dict(r) -> dict:
+    return {
+        "id": r["id"],
+        "question": r["question"],
+        "answer": r["answer"],
+        "topic": r["topic"],
+        "asked_by": r["asked_by"],
+        "is_answered": bool(r["is_answered"]),
+        "created_at": r["created_at"],
+    }
+
+
+@route("GET", r"/api/owner/faqs")
+def owner_list_faqs(h, query):
+    conn = h.connect()
+    try:
+        if not _require_owner(h, conn):
+            return
+        rows = conn.execute("SELECT * FROM faqs ORDER BY is_answered ASC, id DESC").fetchall()
+    finally:
+        conn.close()
+    h.send_json(HTTPStatus.OK, {"faqs": [faq_dict(r) for r in rows]})
+
+
+@route("PATCH", r"/api/owner/faqs/(\d+)")
+def owner_answer_faq(h, query, fid):
+    """Ответ салона; publish=true — вопрос с ответом появляется на сайте, false — скрывается."""
+    data = h.read_json_body(max_bytes=20_000) or {}
+    answer = " ".join(str(data.get("answer", "") or "").split())
+    publish = bool(data.get("publish", True))
+    if publish and len(answer) < 2:
+        h.send_json(HTTPStatus.BAD_REQUEST, {"error": "Напишите ответ, прежде чем публиковать"})
+        return
+    if len(answer) > 2000:
+        h.send_json(HTTPStatus.BAD_REQUEST, {"error": "Ответ слишком длинный (максимум 2000 символов)"})
+        return
+    conn = h.connect()
+    try:
+        if not _require_owner(h, conn):
+            return
+        changed = conn.execute(
+            "UPDATE faqs SET answer = ?, is_answered = ? WHERE id = ?", (answer, 1 if publish else 0, int(fid))
+        ).rowcount
+        conn.commit()
+    finally:
+        conn.close()
+    if not changed:
+        h.send_json(HTTPStatus.NOT_FOUND, {"error": "Вопрос не найден"})
+        return
+    h.send_json(HTTPStatus.OK, {"ok": True, "message": "Опубликовано на сайте" if publish else "Скрыто с сайта"})
+
+
+@route("DELETE", r"/api/owner/faqs/(\d+)")
+def owner_delete_faq(h, query, fid):
+    conn = h.connect()
+    try:
+        if not _require_owner(h, conn):
+            return
+        deleted = conn.execute("DELETE FROM faqs WHERE id = ?", (int(fid),)).rowcount
+        conn.commit()
+    finally:
+        conn.close()
+    if not deleted:
+        h.send_json(HTTPStatus.NOT_FOUND, {"error": "Вопрос не найден"})
+        return
+    h.send_json(HTTPStatus.OK, {"ok": True})
 
 
 STATUS_RU = {"confirmed": "Принято", "completed": "Выполнено", "cancelled": "Отменено"}

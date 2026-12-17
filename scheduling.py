@@ -59,6 +59,26 @@ def parse_work_hours(text: str) -> tuple[int, int]:
     return DEFAULT_DAY
 
 
+MAX_ACTIVE_PER_PHONE = 3
+
+
+def is_kz_mobile(phone: str) -> bool:
+    """+7 7XX XXX XX XX или 8 7XX XXX XX XX."""
+    digits = "".join(ch for ch in str(phone or "") if ch.isdigit())
+    if len(digits) == 11 and digits[0] in "78":
+        digits = digits[1:]
+    return len(digits) == 10 and digits[0] == "7"
+
+
+def active_bookings_for_phone(conn: sqlite3.Connection, phone: str) -> int:
+    key = phone_digits(phone)
+    rows = conn.execute(
+        "SELECT client_phone FROM bookings WHERE status = 'confirmed' AND booking_date >= ?",
+        (date.today().isoformat(),),
+    ).fetchall()
+    return sum(1 for r in rows if phone_digits(r["client_phone"]) == key)
+
+
 def phone_digits(phone: str) -> str:
     """Последние 10 цифр телефона: +7 701 ... и 8 701 ... считаются одним номером."""
     digits = "".join(ch for ch in str(phone or "") if ch.isdigit())

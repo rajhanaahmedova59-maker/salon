@@ -377,7 +377,7 @@ function renderMyBooking() {
     <div class="mb-card">
       <div class="mb-card-head">
         <strong class="mb-code">${esc(b.booking_code)}</strong>
-        <span class="badge ${status[1]}">${status[0]}${b.cancelled_by === "client" ? " вами" : ""}</span>
+        <span class="badge ${status[1]}">${status[0]}${{ client: " вами", master: " мастером", salon: " салоном" }[b.cancelled_by] || ""}</span>
       </div>
       <div class="ticket-row"><span>Мастер:</span><strong>${esc(b.stylist_name)}</strong></div>
       <div class="ticket-row"><span>Адрес:</span><strong>${esc(b.stylist_location)}</strong></div>
@@ -394,6 +394,7 @@ function renderMyBooking() {
         ${b.can_cancel ? `<button type="button" class="btn-olx-outline-sm danger" id="mb-cancel-btn">Отменить запись</button>` : ""}
       </div>
       ${b.status === "confirmed" && !b.can_cancel ? `<p class="ms-help">До визита меньше часа — изменить запись можно только по телефону у мастера.</p>` : ""}
+      ${b.status === "cancelled" && b.cancelled_by && b.cancelled_by !== "client" ? `<p class="ms-help">Просим прощения за неудобство. Выберите другое время в разделе записи или свяжитесь с салоном.</p>` : ""}
       <div id="mb-move"></div>
       ${b.can_review ? reviewFormHtml() : ""}
       ${b.review ? `<div class="mb-review-done"><strong>Ваш отзыв</strong> ${starsHtml(b.review.rating)}${b.review.text ? `<p>${esc(b.review.text)}</p>` : ""}</div>` : ""}

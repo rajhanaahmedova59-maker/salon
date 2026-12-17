@@ -27,10 +27,37 @@ import scheduling  # noqa: E402
 
 BASE_DIR = Path(__file__).resolve().parent
 STATIC_DIR = BASE_DIR / "static"
+# встроенные фото мастеров лежат вне static/ — по прямой ссылке их не открыть,
+# а значит, имя файла (логин мастера) не светится на сайте
+PHOTOS_DIR = BASE_DIR / "photos"
 DEFAULT_DB_PATH = BASE_DIR / "sayram_stylists.db"
-SEED_VERSION = "ru_v5"
-# PIN салона (владелец). Поменяйте через переменную окружения SALON_OWNER_PIN.
-OWNER_PIN = os.environ.get("SALON_OWNER_PIN", "2026")
+BACKUP_DIR = BASE_DIR / "backups"
+KEEP_BACKUPS = 20
+
+
+def load_env_file(path: Path) -> None:
+    """Читает KEY=VALUE из .env (файл не попадает в git). Переменные окружения важнее."""
+    if not path.is_file():
+        return
+    for line in path.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, value = line.split("=", 1)
+        os.environ.setdefault(key.strip(), value.strip().strip('"').strip("'"))
+
+
+load_env_file(BASE_DIR / ".env")
+notify.reload_config()  # токен Telegram мог прийти из .env
+
+# PIN салона (владелец) — только из окружения или .env, в коде его нет.
+# Без него сервер не запускается (см. main).
+OWNER_PIN = os.environ.get("SALON_OWNER_PIN", "").strip()
+MIN_OWNER_PIN_LEN = 6
+
+# Срок жизни входа
+STYLIST_SESSION_DAYS = 30
+OWNER_SESSION_DAYS = 7
 
 # Рубрики, в которые владелец может добавить нового мастера
 STYLIST_CATEGORIES = {
@@ -51,7 +78,6 @@ WORK_DAY_MINUTES = 11 * 60
 SEED_STYLISTS = [
     {
         "username": "iroda",
-        "pin": "1111",
         "name": "Ирода стилист",
         "title": "Визажист и стилист по причёскам",
         "category": "makeup",
@@ -74,17 +100,16 @@ SEED_STYLISTS = [
     },
     {
         "username": "shabnam",
-        "pin": "2222",
         "name": "Shabnam Beauty House",
         "title": "Салон красоты • Услуги для женщин",
         "category": "women",
         "category_label": "Салон красоты",
-        "location": "Сайрам • Тел: +7 778 901 72 18",
+        "location": "Сайрам",
         "experience": "9 лет опыта",
         "rating": 5.0,
         "reviews_count": 214,
         "work_hours": "09:00 – 19:00",
-        "bio": "Красота, косметика и уход за собой. Лучшие мастера Сайрама — услуги для женщин: причёска, макияж, полировка, кератин, окрашивание, маникюр, наращивание ресниц и шугаринг. Тел: +7 778 901 72 18",
+        "bio": "Красота, косметика и уход за собой. Лучшие мастера Сайрама — услуги для женщин: причёска, макияж, полировка, кератин, окрашивание, маникюр, наращивание ресниц и шугаринг.",
         "accent": "#d97757",
         "initials": "SB",
         "is_available": 1,
@@ -99,17 +124,16 @@ SEED_STYLISTS = [
     },
     {
         "username": "manzura",
-        "pin": "3333",
         "name": "Манзура Рахманбердиевна",
         "title": "Визажист и преподаватель визажа",
         "category": "makeup",
         "category_label": "Макияж и обучение",
-        "location": "Сайрам • Тел: +7 771 361 19 12",
+        "location": "Сайрам",
         "experience": "6 лет опыта",
         "rating": 4.9,
         "reviews_count": 119,
         "work_hours": "09:00 – 20:00",
-        "bio": "Создаю самые красивые образы. Профессиональный макияж и обучение визажу — множество довольных клиентов и учениц. Тел: +7 771 361 19 12",
+        "bio": "Создаю самые красивые образы. Профессиональный макияж и обучение визажу — множество довольных клиентов и учениц.",
         "accent": "#e11d48",
         "initials": "МР",
         "is_available": 1,
@@ -122,7 +146,6 @@ SEED_STYLISTS = [
     },
     {
         "username": "dilnoza",
-        "pin": "4444",
         "name": "Дилноза Каримова",
         "title": "Колорист и женский стилист",
         "category": "color",
@@ -145,7 +168,6 @@ SEED_STYLISTS = [
     },
     {
         "username": "shahzoda",
-        "pin": "5555",
         "name": "Шахзода Рахимова",
         "title": "Мастер кератина и восстановления",
         "category": "color",
@@ -168,7 +190,6 @@ SEED_STYLISTS = [
     },
     {
         "username": "nilufar",
-        "pin": "7777",
         "name": "Нилуфар Содикова",
         "title": "Профессиональный визажист",
         "category": "makeup",
@@ -191,7 +212,6 @@ SEED_STYLISTS = [
     },
     {
         "username": "gulbahor",
-        "pin": "8888",
         "name": "Гулбахор Эргашева",
         "title": "Архитектор бровей и лэшмейкер",
         "category": "makeup",
@@ -214,7 +234,6 @@ SEED_STYLISTS = [
     },
     {
         "username": "zuhra",
-        "pin": "0000",
         "name": "Зухра Юлдашева",
         "title": "Стилист по длинным волосам и косам",
         "category": "women",
@@ -274,6 +293,8 @@ SEED_FAQS = [
         "Спец-услуги",
     ),
 ]
+
+FAQ_TOPICS = {"Общий вопрос", "Порядок записи", "Цены и оплата", "Выезд на дом", "Конфиденциальность"}
 
 OLD_FAQ_TRIP_ANSWER = 'Да! Например, Ирода стилист и Бекзод (мужской барбер) выезжают по Сайраму и ближайшим махаллям по предварительной договорённости.'
 FAQ_TRIP_ANSWER = 'Да! Например, Ирода стилист выезжает по Сайраму и ближайшим махаллям по предварительной договорённости.'
@@ -405,98 +426,31 @@ def init_db(db_path: Path = DEFAULT_DB_PATH) -> None:
             );
             """
         )
+        current = schema_version(conn)
+        has_data = conn.execute("SELECT (SELECT COUNT(*) FROM stylists) + (SELECT COUNT(*) FROM bookings)").fetchone()[0]
+        if current < SCHEMA_VERSION and has_data:
+            # перед любым изменением структуры — копия базы
+            backup_db(db_path, f"before-v{SCHEMA_VERSION}")
+
+        if current < 1:
+            # Рубрика «Мужской барбер» убрана (однократно): удаляем барберов вместе с их записями
+            # (ON DELETE CASCADE) и правим тексты FAQ.
+            conn.execute("DELETE FROM stylists WHERE category = 'barber'")
+            conn.execute("UPDATE faqs SET answer = ? WHERE answer = ?", (FAQ_TRIP_ANSWER, OLD_FAQ_TRIP_ANSWER))
+            conn.execute(
+                "UPDATE faqs SET answer = REPLACE(answer, 'Все барберы и стилисты', 'Все стилисты') "
+                "WHERE answer LIKE 'Все барберы и стилисты%'"
+            )
+        # добавление колонок и таблиц — безопасно повторять, данные не удаляются
         features.migrate(conn)
 
-        meta_row = conn.execute("SELECT value FROM app_meta WHERE key = 'seed_version'").fetchone()
-        if not meta_row or meta_row["value"] != SEED_VERSION:
-            conn.executescript(
-                """
-                DELETE FROM sessions;
-                DELETE FROM bookings;
-                DELETE FROM services;
-                DELETE FROM stylists;
-                DELETE FROM faqs;
-                DELETE FROM sqlite_sequence WHERE name IN ('stylists', 'services', 'bookings', 'faqs');
-                """
-            )
-            conn.execute(
-                "INSERT OR REPLACE INTO app_meta (key, value) VALUES ('seed_version', ?)",
-                (SEED_VERSION,),
-            )
-
-        # Рубрика «Мужской барбер» убрана: удаляем барберов вместе с их записями,
-        # расходами и сессиями (ON DELETE CASCADE) и правим тексты FAQ.
-        conn.execute("DELETE FROM stylists WHERE category = 'barber'")
-        conn.execute("UPDATE faqs SET answer = ? WHERE answer = ?", (FAQ_TRIP_ANSWER, OLD_FAQ_TRIP_ANSWER))
         conn.execute(
-            "UPDATE faqs SET answer = REPLACE(answer, 'Все барберы и стилисты', 'Все стилисты') "
-            "WHERE answer LIKE 'Все барберы и стилисты%'"
+            "INSERT OR REPLACE INTO app_meta (key, value) VALUES ('schema_version', ?)", (str(SCHEMA_VERSION),)
         )
+        # старый механизм «seed_version» стирал всю базу — больше не используется
+        conn.execute("DELETE FROM app_meta WHERE key = 'seed_version'")
 
-        existing = conn.execute("SELECT COUNT(*) FROM stylists").fetchone()[0]
-        if existing == 0:
-            stylist_ids = {}
-            for item in SEED_STYLISTS:
-                cur = conn.execute(
-                    """
-                    INSERT INTO stylists (
-                        username, pin_hash, name, title, category, category_label,
-                        location, experience, rating, reviews_count, work_hours,
-                        bio, accent, initials, is_available
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                    """,
-                    (
-                        item["username"],
-                        hash_pin(item["pin"]),
-                        item["name"],
-                        item["title"],
-                        item["category"],
-                        item["category_label"],
-                        item["location"],
-                        item["experience"],
-                        item["rating"],
-                        item["reviews_count"],
-                        item["work_hours"],
-                        item["bio"],
-                        item["accent"],
-                        item["initials"],
-                        item["is_available"],
-                    ),
-                )
-                sid = cur.lastrowid
-                stylist_ids[item["username"]] = sid
-                for svc_name, price, duration in item["services"]:
-                    conn.execute(
-                        "INSERT INTO services (stylist_id, name, price, duration_min) VALUES (?, ?, ?, ?)",
-                        (sid, svc_name, price, duration),
-                    )
-
-            tomorrow = (date.today() + timedelta(days=1)).isoformat()
-            now_iso = datetime.now().isoformat(timespec="seconds")
-
-            def add_seed_booking(uname: str, time_slot: str, client_name: str, phone: str, note: str, code: str):
-                sid = stylist_ids[uname]
-                svc = conn.execute(
-                    "SELECT id, name, price, duration_min FROM services WHERE stylist_id = ? ORDER BY id LIMIT 1",
-                    (sid,),
-                ).fetchone()
-                conn.execute(
-                    """
-                    INSERT INTO bookings (
-                        booking_code, stylist_id, service_id, service_name, price, base_price, duration_min,
-                        client_name, client_phone, booking_date, booking_time, note, status, created_at
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'confirmed', ?)
-                    """,
-                    (
-                        code, sid, svc["id"], svc["name"], svc["price"], svc["price"], svc["duration_min"],
-                        client_name, phone, tomorrow, time_slot, note, now_iso,
-                    ),
-                )
-
-            add_seed_booking("iroda", "11:00", "Малика Каримова", "+7 701 442 18 90", "Макияж и причёска на вечер", "SYR-1041")
-            add_seed_booking("shabnam", "14:00", "Малика Рустамова", "+7 702 881 55 12", "Маникюр и укладка", "SYR-1042")
-            add_seed_booking("dilnoza", "12:00", "Севара Норматова", "+7 775 319 77 04", "Натуральный шоколадный оттенок", "SYR-1043")
-
+        # FAQ — это содержимое сайта, а не демо: добавляем, только если список пуст
         faq_count = conn.execute("SELECT COUNT(*) FROM faqs").fetchone()[0]
         if faq_count == 0:
             now_iso = datetime.now().isoformat(timespec="seconds")
@@ -506,9 +460,152 @@ def init_db(db_path: Path = DEFAULT_DB_PATH) -> None:
                     (q, a, topic, now_iso),
                 )
 
+        # просроченные входы больше не нужны
+        conn.execute(
+            "DELETE FROM sessions WHERE created_at < ?",
+            ((datetime.now() - timedelta(days=STYLIST_SESSION_DAYS)).isoformat(timespec="seconds"),),
+        )
+        conn.execute(
+            "DELETE FROM owner_sessions WHERE created_at < ?",
+            ((datetime.now() - timedelta(days=OWNER_SESSION_DAYS)).isoformat(timespec="seconds"),),
+        )
         conn.commit()
     finally:
         conn.close()
+
+
+SCHEMA_VERSION = 3
+
+
+def schema_version(conn: sqlite3.Connection) -> int:
+    row = conn.execute("SELECT value FROM app_meta WHERE key = 'schema_version'").fetchone()
+    try:
+        return int(row["value"]) if row else 0
+    except ValueError:
+        return 0
+
+
+def backup_db(db_path: Path, reason: str = "manual") -> Path | None:
+    """Копия базы в backups/ (средствами SQLite — корректно даже при работающем сервере)."""
+    db_path = Path(db_path)
+    if not db_path.is_file() or db_path.stat().st_size == 0:
+        return None
+    folder = db_path.parent / "backups"
+    folder.mkdir(exist_ok=True)
+    target = folder / f"{db_path.stem}-{datetime.now():%Y%m%d-%H%M%S}-{reason}.db"
+    src = sqlite3.connect(str(db_path))
+    dst = sqlite3.connect(str(target))
+    try:
+        src.backup(dst)
+    finally:
+        dst.close()
+        src.close()
+    old = sorted(folder.glob(f"{db_path.stem}-*.db"))
+    for extra in old[:-KEEP_BACKUPS]:
+        extra.unlink(missing_ok=True)
+    return target
+
+
+def random_pin() -> str:
+    while True:
+        pin = f"{secrets.randbelow(10000):04d}"
+        if not weak_pin_reason(pin):
+            return pin
+
+
+def seed_demo(db_path: Path = DEFAULT_DB_PATH, pins: dict | None = None) -> dict:
+    """Демо-мастера и 3 демо-записи. Только отдельной командой и только в пустую базу.
+
+    Возвращает {логин: PIN}. PIN случайные, если не переданы явно (тесты).
+    """
+    init_db(db_path)
+    conn = get_connection(db_path)
+    try:
+        if conn.execute("SELECT COUNT(*) FROM stylists").fetchone()[0]:
+            raise RuntimeError("В базе уже есть мастера — демо-данные добавляются только в пустую базу")
+        created = {}
+        stylist_ids = {}
+        for item in SEED_STYLISTS:
+            pin = (pins or {}).get(item["username"]) or random_pin()
+            created[item["username"]] = pin
+            cur = conn.execute(
+                """
+                INSERT INTO stylists (
+                    username, pin_hash, name, title, category, category_label,
+                    location, experience, rating, reviews_count, work_hours,
+                    bio, accent, initials, is_available
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, 0, ?, ?, ?, ?, ?)
+                """,
+                (
+                    item["username"],
+                    hash_pin(pin),
+                    item["name"],
+                    item["title"],
+                    item["category"],
+                    item["category_label"],
+                    item["location"],
+                    item["experience"],
+                    item["work_hours"],
+                    item["bio"],
+                    item["accent"],
+                    item["initials"],
+                    item["is_available"],
+                ),
+            )
+            sid = cur.lastrowid
+            stylist_ids[item["username"]] = sid
+            for svc_name, price, duration in item["services"]:
+                conn.execute(
+                    "INSERT INTO services (stylist_id, name, price, duration_min) VALUES (?, ?, ?, ?)",
+                    (sid, svc_name, price, duration),
+                )
+
+        tomorrow = (date.today() + timedelta(days=1)).isoformat()
+        now_iso = datetime.now().isoformat(timespec="seconds")
+
+        def add_seed_booking(uname: str, time_slot: str, client_name: str, phone: str, note: str, code: str):
+            sid = stylist_ids[uname]
+            svc = conn.execute(
+                "SELECT id, name, price, duration_min FROM services WHERE stylist_id = ? ORDER BY id LIMIT 1",
+                (sid,),
+            ).fetchone()
+            conn.execute(
+                """
+                INSERT INTO bookings (
+                    booking_code, stylist_id, service_id, service_name, price, base_price, duration_min,
+                    client_name, client_phone, booking_date, booking_time, note, status, created_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'confirmed', ?)
+                """,
+                (
+                    code, sid, svc["id"], svc["name"], svc["price"], svc["price"], svc["duration_min"],
+                    client_name, phone, tomorrow, time_slot, note, now_iso,
+                ),
+            )
+
+        # демо-клиенты вымышленные
+        add_seed_booking("iroda", "11:00", "Малика Каримова", "+7 701 000 00 01", "Макияж и причёска на вечер", "SYR-1041")
+        add_seed_booking("shabnam", "14:00", "Малика Рустамова", "+7 701 000 00 02", "Маникюр и укладка", "SYR-1042")
+        add_seed_booking("dilnoza", "12:00", "Севара Норматова", "+7 701 000 00 03", "Натуральный шоколадный оттенок", "SYR-1043")
+        conn.commit()
+    finally:
+        conn.close()
+    return created
+
+
+def reset_all_pins(db_path: Path = DEFAULT_DB_PATH) -> dict:
+    """Новые случайные PIN всем мастерам; все входы в кабинеты закрываются."""
+    conn = get_connection(db_path)
+    try:
+        result = {}
+        for row in conn.execute("SELECT id, username FROM stylists ORDER BY id").fetchall():
+            pin = random_pin()
+            conn.execute("UPDATE stylists SET pin_hash = ? WHERE id = ?", (hash_pin(pin), row["id"]))
+            result[row["username"]] = pin
+        conn.execute("DELETE FROM sessions")
+        conn.commit()
+    finally:
+        conn.close()
+    return result
 
 
 def stylist_row_to_public_dict(conn: sqlite3.Connection, row: sqlite3.Row) -> dict:
@@ -570,9 +667,9 @@ def stylist_row_to_public_dict(conn: sqlite3.Connection, row: sqlite3.Row) -> di
 
 
 def builtin_photo_path(username: str) -> Path | None:
-    """Встроенное фото мастера: static/images/<логин>.jpg|png|webp|svg."""
+    """Встроенное фото мастера: photos/<логин>.jpg|png|webp|svg (папка не раздаётся напрямую)."""
     for ext in (".jpg", ".png", ".webp", ".svg"):
-        path = STATIC_DIR / "images" / f"{username}{ext}"
+        path = PHOTOS_DIR / f"{username}{ext}"
         if path.is_file():
             return path
     return None
@@ -954,16 +1051,50 @@ class ClientGuard(LoginGuard):
     LOCK_SECONDS = 10 * 60
 
 
+class AccountGuard(LoginGuard):
+    MAX_FAILS = 30
+    LOCK_SECONDS = 15 * 60
+
+
+class RateLimiter:
+    """Скользящее окно: не больше limit событий за window секунд для ключа."""
+
+    def __init__(self) -> None:
+        self._lock = threading.Lock()
+        self._events: dict[tuple, list[float]] = {}
+
+    def hit(self, key: tuple, limit: int, window: int) -> bool:
+        """True — можно (событие засчитано), False — предел исчерпан."""
+        now = time.monotonic()
+        with self._lock:
+            events = [t for t in self._events.get(key, []) if now - t < window]
+            if len(events) >= limit:
+                self._events[key] = events
+                return False
+            events.append(now)
+            self._events[key] = events
+            return True
+
+
+def owner_pin_matches(pin: str) -> bool:
+    """PIN салона не задан — вход владельца закрыт полностью."""
+    current = OWNER_PIN
+    return bool(current) and bool(pin) and hmac.compare_digest(pin, current)
+
+
 def lock_message(seconds: int) -> str:
     minutes = max(1, (seconds + 59) // 60)
     return f"Слишком много неверных попыток. Попробуйте снова через {minutes} мин."
 
 
 def make_handler(db_path: Path):
+    # Блокировка после неверных PIN — по IP: чужие ошибки не запирают владельца и мастеров.
     guard = LoginGuard()
+    # Общий предел на аккаунт мастера (PIN всего 4 цифры) — от подбора с множества адресов
+    account_guard = AccountGuard()
     # поиск записи клиентом (код + телефон): отдельный, более мягкий лимит
     client_guard = ClientGuard()
-    OWNER_KEY = ("owner",)
+    rate = RateLimiter()
 
     class SayramHandler(BaseHTTPRequestHandler):
         server_version = "SayramStyle/2.0"
@@ -1006,6 +1137,26 @@ def make_handler(db_path: Path):
             except (UnicodeDecodeError, json.JSONDecodeError):
                 return None
 
+        def ip(self) -> str:
+            return self.client_address[0] if self.client_address else ""
+
+        def owner_key(self) -> tuple:
+            return ("owner", self.ip())
+
+        def stylist_lock_wait(self, username: str) -> int:
+            return max(
+                guard.seconds_left(("stylist", username, self.ip())),
+                account_guard.seconds_left(("stylist", username)),
+            )
+
+        def stylist_pin_failed(self, username: str) -> None:
+            guard.failed(("stylist", username, self.ip()))
+            account_guard.failed(("stylist", username))
+
+        def stylist_pin_ok(self, username: str) -> None:
+            guard.succeeded(("stylist", username, self.ip()))
+            account_guard.succeeded(("stylist", username))
+
         def get_authenticated_stylist(self, conn: sqlite3.Connection) -> sqlite3.Row | None:
             auth = self.headers.get("Authorization", "")
             token = ""
@@ -1013,13 +1164,15 @@ def make_handler(db_path: Path):
                 token = auth[7:].strip()
             if not token:
                 return None
+            # вход действует STYLIST_SESSION_DAYS дней, архивный мастер не входит
+            since = (datetime.now() - timedelta(days=STYLIST_SESSION_DAYS)).isoformat(timespec="seconds")
             row = conn.execute(
                 """
                 SELECT st.* FROM sessions s
                 JOIN stylists st ON st.id = s.stylist_id
-                WHERE s.token = ?
+                WHERE s.token = ? AND s.created_at >= ? AND st.is_active = 1
                 """,
-                (token,),
+                (token, since),
             ).fetchone()
             return row
 
@@ -1261,8 +1414,23 @@ def make_handler(db_path: Path):
             if len(client_name) < 2:
                 self.send_json(HTTPStatus.BAD_REQUEST, {"error": "Пожалуйста, укажите ваше имя"})
                 return
-            if len(scheduling.phone_digits(client_phone)) < 10:
-                self.send_json(HTTPStatus.BAD_REQUEST, {"error": "Пожалуйста, введите корректный номер телефона"})
+            if not scheduling.is_kz_mobile(client_phone):
+                self.send_json(
+                    HTTPStatus.BAD_REQUEST, {"error": "Введите мобильный номер Казахстана: +7 7XX XXX XX XX"}
+                )
+                return
+            if data.get("consent") is not True:
+                self.send_json(
+                    HTTPStatus.BAD_REQUEST,
+                    {"error": "Подтвердите согласие на обработку имени и телефона для записи"},
+                )
+                return
+            # защита от спама: не больше 5 записей за 10 минут и 20 в сутки с одного адреса
+            if not rate.hit(("book-ip", self.ip()), 5, 600) or not rate.hit(("book-ip-day", self.ip()), 20, 86400):
+                self.send_json(
+                    HTTPStatus.TOO_MANY_REQUESTS,
+                    {"error": "Слишком много записей с вашего устройства. Попробуйте позже или позвоните в салон."},
+                )
                 return
             if not scheduling.SLOT_RE.match(booking_time):
                 self.send_json(HTTPStatus.BAD_REQUEST, {"error": "Пожалуйста, выберите доступное время работы"})
@@ -1306,6 +1474,17 @@ def make_handler(db_path: Path):
                     self.send_json(HTTPStatus.BAD_REQUEST, {"error": "Выбранная услуга не принадлежит этому стилисту"})
                     return
 
+                # не больше MAX_ACTIVE_PER_PHONE предстоящих записей на один номер
+                if scheduling.active_bookings_for_phone(conn, client_phone) >= scheduling.MAX_ACTIVE_PER_PHONE:
+                    self.send_json(
+                        HTTPStatus.TOO_MANY_REQUESTS,
+                        {
+                            "error": f"На этот номер уже есть {scheduling.MAX_ACTIVE_PER_PHONE} предстоящие записи. "
+                            "Отмените лишнюю в разделе «Моя запись» или позвоните в салон."
+                        },
+                    )
+                    return
+
                 settings = scheduling.load_settings(conn)
                 # проверка свободного времени и вставка — под одной блокировкой,
                 # чтобы два клиента не заняли пересекающееся время одновременно
@@ -1343,8 +1522,9 @@ def make_handler(db_path: Path):
                             INSERT INTO bookings (
                                 booking_code, stylist_id, service_id, service_name, price, base_price,
                                 discount_pct, discount_reason, duration_min,
-                                client_name, client_phone, booking_date, booking_time, note, status, created_at
-                            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'confirmed', ?)
+                                client_name, client_phone, booking_date, booking_time, note, status, created_at,
+                                consent_at
+                            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'confirmed', ?, ?)
                             """,
                             (
                                 booking_code,
@@ -1361,6 +1541,7 @@ def make_handler(db_path: Path):
                                 booking_date,
                                 booking_time,
                                 note,
+                                now_iso,
                                 now_iso,
                             ),
                         )
@@ -1402,7 +1583,8 @@ def make_handler(db_path: Path):
         def handle_list_faqs(self) -> None:
             conn = get_connection(db_path)
             try:
-                rows = conn.execute("SELECT * FROM faqs ORDER BY is_answered DESC, id ASC").fetchall()
+                # на сайте только вопросы, на которые салон ответил (модерация)
+                rows = conn.execute("SELECT * FROM faqs WHERE is_answered = 1 ORDER BY id ASC").fetchall()
                 faqs = [
                     {
                         "id": r["id"],
@@ -1420,28 +1602,33 @@ def make_handler(db_path: Path):
             self.send_json(HTTPStatus.OK, {"faqs": faqs})
 
         def handle_create_faq(self) -> None:
-            data = self.read_json_body()
+            data = self.read_json_body(max_bytes=8_000)
             if not data:
-                self.send_json(HTTPStatus.BAD_REQUEST, {"error": "Введите текст вопроса"})
+                self.send_json(HTTPStatus.BAD_REQUEST, {"error": "Введите текст вопроса (не длиннее 500 символов)"})
                 return
-            question = str(data.get("question", "")).strip()
-            topic = str(data.get("topic", "Общий вопрос")).strip()[:80] or "Общий вопрос"
-            asked_by = str(data.get("asked_by", "Гость")).strip()[:60] or "Гость"
+            question = " ".join(str(data.get("question", "")).split())
+            topic = str(data.get("topic", "Общий вопрос")).strip()
+            if topic not in FAQ_TOPICS:
+                topic = "Общий вопрос"
+            asked_by = " ".join(str(data.get("asked_by", "Гость")).split())[:40] or "Гость"
 
             if len(question) < 5:
                 self.send_json(HTTPStatus.BAD_REQUEST, {"error": "Вопрос должен содержать минимум 5 символов"})
                 return
+            if len(question) > 500:
+                self.send_json(HTTPStatus.BAD_REQUEST, {"error": "Вопрос слишком длинный (максимум 500 символов)"})
+                return
+            if not rate.hit(("faq-ip", self.ip()), 3, 3600):
+                self.send_json(HTTPStatus.TOO_MANY_REQUESTS, {"error": "Не больше 3 вопросов в час. Попробуйте позже."})
+                return
 
             now_iso = datetime.now().isoformat(timespec="seconds")
-            default_answer = (
-                "Спасибо! Ваш вопрос принят. Специалисты SAYRAM STYLE скоро подготовят подробный ответ — "
-                "а для быстрой записи вы можете выбрать свободное время прямо в карточке нужного стилиста."
-            )
             conn = get_connection(db_path)
             try:
+                # вопрос ждёт ответа салона и до этого не публикуется
                 cur = conn.execute(
-                    "INSERT INTO faqs (question, answer, topic, asked_by, is_answered, created_at) VALUES (?, ?, ?, ?, 1, ?)",
-                    (question, default_answer, topic, asked_by, now_iso),
+                    "INSERT INTO faqs (question, answer, topic, asked_by, is_answered, created_at) VALUES (?, '', ?, ?, 0, ?)",
+                    (question, topic, asked_by, now_iso),
                 )
                 conn.commit()
                 row = conn.execute("SELECT * FROM faqs WHERE id = ?", (cur.lastrowid,)).fetchone()
@@ -1451,7 +1638,7 @@ def make_handler(db_path: Path):
             self.send_json(
                 HTTPStatus.CREATED,
                 {
-                    "message": "Ваш вопрос добавлен!",
+                    "message": "Спасибо! Вопрос отправлен салону — он появится на сайте вместе с ответом.",
                     "faq": {
                         "id": row["id"],
                         "question": row["question"],
@@ -1473,8 +1660,7 @@ def make_handler(db_path: Path):
             username = str(data.get("username", "")).strip().lower()
             pin = str(data.get("pin", "")).strip()
 
-            key = ("stylist", username)
-            wait = guard.seconds_left(key)
+            wait = self.stylist_lock_wait(username)
             if wait:
                 self.send_json(HTTPStatus.TOO_MANY_REQUESTS, {"error": lock_message(wait)})
                 return
@@ -1485,10 +1671,10 @@ def make_handler(db_path: Path):
                     "SELECT * FROM stylists WHERE username = ? AND is_active = 1", (username,)
                 ).fetchone()
                 if not stylist or not verify_pin(pin, stylist["pin_hash"]):
-                    guard.failed(key)
+                    self.stylist_pin_failed(username)
                     self.send_json(HTTPStatus.UNAUTHORIZED, {"error": "Неверный логин или PIN-код"})
                     return
-                guard.succeeded(key)
+                self.stylist_pin_ok(username)
 
                 token = secrets.token_urlsafe(32)
                 conn.execute(
@@ -1515,16 +1701,15 @@ def make_handler(db_path: Path):
                     return
 
                 # подбор старого PIN через эту форму тоже ограничен
-                key = ("stylist", stylist["username"])
-                wait = guard.seconds_left(key)
+                wait = self.stylist_lock_wait(stylist["username"])
                 if wait:
                     self.send_json(HTTPStatus.TOO_MANY_REQUESTS, {"error": lock_message(wait)})
                     return
                 if not verify_pin(current_pin, stylist["pin_hash"]):
-                    guard.failed(key)
+                    self.stylist_pin_failed(stylist["username"])
                     self.send_json(HTTPStatus.BAD_REQUEST, {"error": "Текущий PIN введён неверно"})
                     return
-                guard.succeeded(key)
+                self.stylist_pin_ok(stylist["username"])
 
                 if not re.fullmatch(r"\d{4}", new_pin):
                     self.send_json(HTTPStatus.BAD_REQUEST, {"error": "Новый PIN должен состоять из 4 цифр"})
@@ -1685,7 +1870,7 @@ def make_handler(db_path: Path):
                     self.send_json(HTTPStatus.UNAUTHORIZED, {"error": "Требуется вход в кабинет"})
                     return
 
-                booking = conn.execute("SELECT id, stylist_id FROM bookings WHERE id = ?", (booking_id,)).fetchone()
+                booking = conn.execute("SELECT * FROM bookings WHERE id = ?", (booking_id,)).fetchone()
                 if not booking:
                     self.send_json(HTTPStatus.NOT_FOUND, {"error": "Запись не найдена"})
                     return
@@ -1697,8 +1882,52 @@ def make_handler(db_path: Path):
                     )
                     return
 
-                conn.execute("UPDATE bookings SET status = ? WHERE id = ? AND stylist_id = ?", (new_status, booking_id, stylist["id"]))
-                conn.commit()
+                old_status = booking["status"]
+                if new_status == old_status:
+                    self.send_json(HTTPStatus.OK, {"ok": True, "booking_id": booking_id, "status": new_status})
+                    return
+                starts = datetime.fromisoformat(f"{booking['booking_date']}T{booking['booking_time']}")
+                if conn.execute("SELECT 1 FROM reviews WHERE booking_id = ?", (booking_id,)).fetchone():
+                    self.send_json(HTTPStatus.CONFLICT, {"error": "По этой записи уже есть отзыв клиента — статус менять нельзя"})
+                    return
+                # «Выполнено» — только когда визит уже начался: иначе можно накрутить отзывы
+                if new_status == "completed" and starts > datetime.now():
+                    self.send_json(
+                        HTTPStatus.CONFLICT,
+                        {"error": "Визит ещё не наступил — отметить «Выполнено» можно после его начала"},
+                    )
+                    return
+                if new_status == "confirmed" and old_status == "cancelled" and starts <= datetime.now():
+                    self.send_json(HTTPStatus.CONFLICT, {"error": "Время записи уже прошло — восстановить её нельзя"})
+                    return
+
+                with scheduling.booking_lock:
+                    # возвращаем отменённую запись — время могли уже занять
+                    if old_status == "cancelled":
+                        start = scheduling.to_minutes(booking["booking_time"])
+                        end = start + int(booking["duration_min"] or 60)
+                        busy = scheduling.busy_intervals(
+                            conn, stylist["id"], date.fromisoformat(booking["booking_date"]), exclude_booking_id=booking_id
+                        )
+                        if any(start < b_end and b_start < end for b_start, b_end in busy):
+                            self.send_json(
+                                HTTPStatus.CONFLICT,
+                                {"error": "Это время уже занято другим клиентом — восстановить запись нельзя"},
+                            )
+                            return
+                    cancelled_by = "master" if new_status == "cancelled" else ""
+                    try:
+                        conn.execute(
+                            "UPDATE bookings SET status = ?, cancelled_by = ? WHERE id = ? AND stylist_id = ?",
+                            (new_status, cancelled_by, booking_id, stylist["id"]),
+                        )
+                        conn.commit()
+                    except sqlite3.IntegrityError:
+                        self.send_json(
+                            HTTPStatus.CONFLICT,
+                            {"error": "Это время уже занято другим клиентом — восстановить запись нельзя"},
+                        )
+                        return
             finally:
                 conn.close()
 
@@ -1841,21 +2070,24 @@ def make_handler(db_path: Path):
             token = auth[7:].strip() if auth.startswith("Bearer ") else ""
             if not token:
                 return None
-            row = conn.execute("SELECT token FROM owner_sessions WHERE token = ?", (token,)).fetchone()
+            since = (datetime.now() - timedelta(days=OWNER_SESSION_DAYS)).isoformat(timespec="seconds")
+            row = conn.execute(
+                "SELECT token FROM owner_sessions WHERE token = ? AND created_at >= ?", (token, since)
+            ).fetchone()
             return row["token"] if row else None
 
         def handle_owner_login(self) -> None:
             data = self.read_json_body() or {}
             pin = str(data.get("pin", "")).strip()
-            wait = guard.seconds_left(OWNER_KEY)
+            wait = guard.seconds_left(self.owner_key())
             if wait:
                 self.send_json(HTTPStatus.TOO_MANY_REQUESTS, {"error": lock_message(wait)})
                 return
-            if not pin or not hmac.compare_digest(pin, OWNER_PIN):
-                guard.failed(OWNER_KEY)
+            if not owner_pin_matches(pin):
+                guard.failed(self.owner_key())
                 self.send_json(HTTPStatus.UNAUTHORIZED, {"error": "Неверный PIN салона"})
                 return
-            guard.succeeded(OWNER_KEY)
+            guard.succeeded(self.owner_key())
             token = secrets.token_urlsafe(32)
             conn = get_connection(db_path)
             try:
@@ -1951,15 +2183,15 @@ def make_handler(db_path: Path):
                         self.send_json(HTTPStatus.UNAUTHORIZED, {"error": "Добавлять мастеров может только владелец салона"})
                         return
                     # PIN салона защищён от подбора так же, как вход владельца
-                    wait = guard.seconds_left(OWNER_KEY)
+                    wait = guard.seconds_left(self.owner_key())
                     if wait:
                         self.send_json(HTTPStatus.TOO_MANY_REQUESTS, {"error": lock_message(wait)})
                         return
-                    if not hmac.compare_digest(salon_pin, OWNER_PIN):
-                        guard.failed(OWNER_KEY)
+                    if not owner_pin_matches(salon_pin):
+                        guard.failed(self.owner_key())
                         self.send_json(HTTPStatus.UNAUTHORIZED, {"error": "Неверный PIN салона"})
                         return
-                    guard.succeeded(OWNER_KEY)
+                    guard.succeeded(self.owner_key())
                 try:
                     item = clean_new_stylist(data)
                 except ValueError as exc:
@@ -2222,6 +2454,8 @@ def make_handler(db_path: Path):
             rel = "index.html" if req_path in ("/", "") else req_path.lstrip("/")
             if rel.rstrip("/") == "salon":
                 rel = "salon.html"
+            elif rel.rstrip("/") == "privacy":
+                rel = "privacy.html"
             target = (STATIC_DIR / rel).resolve()
             if not str(target).startswith(str(STATIC_DIR.resolve())) or not target.is_file():
                 target = STATIC_DIR / "index.html"
@@ -2248,6 +2482,8 @@ def make_handler(db_path: Path):
     # features.py обращается к защите от подбора через обработчик
     SayramHandler.guard = guard
     SayramHandler.client_guard = client_guard
+    SayramHandler.account_guard = account_guard
+    SayramHandler.rate = rate
     return SayramHandler
 
 
@@ -2256,7 +2492,61 @@ def create_server(host: str = "127.0.0.1", port: int = 8000, db_path: Path = DEF
     return ThreadingHTTPServer((host, port), make_handler(db_path))
 
 
-if __name__ == "__main__":
+def owner_pin_problem() -> str | None:
+    if not OWNER_PIN:
+        return "не задан SALON_OWNER_PIN"
+    if len(OWNER_PIN) < MIN_OWNER_PIN_LEN:
+        return f"SALON_OWNER_PIN слишком короткий (нужно не меньше {MIN_OWNER_PIN_LEN} символов)"
+    if len(set(OWNER_PIN)) == 1 or OWNER_PIN in "0123456789" or OWNER_PIN in "9876543210":
+        return "SALON_OWNER_PIN слишком простой"
+    return None
+
+
+USAGE = """Использование:
+  python app.py                 запустить сайт (нужен SALON_OWNER_PIN в окружении или в файле .env)
+  python app.py --seed-demo     заполнить ПУСТУЮ базу демо-мастерами (PIN выдаются случайные)
+  python app.py --reset-pins    выдать всем мастерам новые случайные PIN (старые перестают работать)
+  python app.py --backup        сделать копию базы в папку backups/
+"""
+
+
+def main(argv: list[str]) -> int:
+    command = argv[1] if len(argv) > 1 else ""
+    if command in ("-h", "--help"):
+        print(USAGE)
+        return 0
+    if command == "--backup":
+        init_db(DEFAULT_DB_PATH)
+        print("Копия базы:", backup_db(DEFAULT_DB_PATH, "manual"))
+        return 0
+    if command == "--seed-demo":
+        try:
+            pins = seed_demo(DEFAULT_DB_PATH)
+        except RuntimeError as exc:
+            print("Ошибка:", exc)
+            return 1
+        print("Демо-мастера добавлены. Логины и PIN (сохраните, повторно не показываются):")
+        for username, pin in pins.items():
+            print(f"  {username:<10} {pin}")
+        return 0
+    if command == "--reset-pins":
+        init_db(DEFAULT_DB_PATH)
+        print("Копия базы:", backup_db(DEFAULT_DB_PATH, "before-reset-pins"))
+        pins = reset_all_pins(DEFAULT_DB_PATH)
+        print("Новые PIN мастеров (сохраните, повторно не показываются; все входы в кабинеты закрыты):")
+        for username, pin in pins.items():
+            print(f"  {username:<10} {pin}")
+        return 0
+    if command:
+        print(USAGE)
+        return 2
+
+    problem = owner_pin_problem()
+    if problem:
+        print(f"Сервер не запущен: {problem}.")
+        print("Создайте файл .env рядом с app.py со строкой:  SALON_OWNER_PIN=<ваш PIN, от 6 цифр>")
+        return 1
+
     host = os.environ.get("HOST", "0.0.0.0")
     port = int(os.environ.get("PORT", "8000"))
     server = create_server(host, port, DEFAULT_DB_PATH)
@@ -2267,3 +2557,8 @@ if __name__ == "__main__":
         pass
     finally:
         server.server_close()
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

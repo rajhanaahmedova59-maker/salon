@@ -1,13 +1,32 @@
 import io
 import json
+import os
+import sqlite3
 import sys
 import tempfile
 import unittest
 from datetime import date, timedelta
 from pathlib import Path
 
+os.environ["SALON_OWNER_PIN"] = "739214"  # тестовый PIN владельца, до импорта app
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import app as sayram_app  # noqa: E402
+
+# PIN демо-мастеров только для тестов (в коде сайта PIN больше нет)
+TEST_PINS = {
+    "iroda": "1111", "shabnam": "2222", "manzura": "3333", "dilnoza": "4444",
+    "shahzoda": "5555", "nilufar": "7777", "gulbahor": "8888", "zuhra": "0000",
+}
+
+
+def make_visit_past(db_path: Path, booking_id: int, days_ago: int = 1) -> str:
+    """Переносит запись в прошлое (выполненной можно отметить только прошедший визит)."""
+    day = (date.today() - timedelta(days=days_ago)).isoformat()
+    conn = sqlite3.connect(db_path)
+    conn.execute("UPDATE bookings SET booking_date = ? WHERE id = ?", (day, booking_id))
+    conn.commit()
+    conn.close()
+    return day
 
 
 class InMemoryRequest:
@@ -37,6 +56,7 @@ class SayramStylistsTestCase(unittest.TestCase):
         self.tmpdir = tempfile.TemporaryDirectory()
         self.db_path = Path(self.tmpdir.name) / "test.db"
         sayram_app.init_db(self.db_path)
+        sayram_app.seed_demo(self.db_path, pins=TEST_PINS)
         self.handler_cls = sayram_app.make_handler(self.db_path)
 
     def tearDown(self) -> None:
@@ -46,6 +66,8 @@ class SayramStylistsTestCase(unittest.TestCase):
         headers = [f"{method} {path} HTTP/1.1", "Host: localhost", "Connection: close"]
         raw_body = b""
         if body is not None:
+            if method == "POST" and path == "/api/bookings" and "consent" not in body:
+                body = {**body, "consent": True}
             raw_body = json.dumps(body).encode("utf-8")
             headers.append("Content-Type: application/json")
             headers.append(f"Content-Length: {len(raw_body)}")
@@ -227,8 +249,9 @@ class SayramStylistsTestCase(unittest.TestCase):
         self.assertEqual(c_status, 201)
         self.assertIn("19:00", created["faq"]["question"])
 
+        # без ответа салона вопрос на сайте не виден
         _, after = self.request_json("GET", "/api/faqs")
-        self.assertEqual(len(after["faqs"]), initial_count + 1)
+        self.assertEqual(len(after["faqs"]), initial_count)
 
     def test_salon_page_is_separate(self) -> None:
         status, html = self.request_raw("GET", "/salon")
@@ -261,6 +284,7 @@ class SayramStylistsTestCase(unittest.TestCase):
         today = date.today().isoformat()
         _, bookings = self.request_json("GET", "/api/stylist/bookings", token=stylist_token)
         booking = bookings["bookings"][0]
+        make_visit_past(self.db_path, booking["id"])
         st, _ = self.request_json(
             "PATCH", f"/api/stylist/bookings/{booking['id']}", {"status": "completed"}, token=stylist_token
         )
@@ -304,9 +328,10 @@ class SayramStylistsTestCase(unittest.TestCase):
         stylist_token = self.login("iroda", "1111")
         _, bookings = self.request_json("GET", "/api/stylist/bookings", token=stylist_token)
         booking = bookings["bookings"][0]
-        self.request_json("PATCH", f"/api/stylist/bookings/{booking['id']}", {"status": "completed"}, token=stylist_token)
+        day = make_visit_past(self.db_path, booking["id"])
+        st, _ = self.request_json("PATCH", f"/api/stylist/bookings/{booking['id']}", {"status": "completed"}, token=stylist_token)
+        self.assertEqual(st, 200)
 
-        day = booking["booking_date"]
         st, a = self.request_json("GET", f"/api/owner/analytics?from={day}&to={day}", token=owner_token)
         self.assertEqual(st, 200)
         self.assertEqual(a["current"]["visits"], 1)
@@ -514,8 +539,9 @@ class SayramStylistsTestCase(unittest.TestCase):
 
         _, bookings = self.request_json("GET", "/api/stylist/bookings", token=iroda)
         booking = bookings["bookings"][0]
-        self.request_json("PATCH", f"/api/stylist/bookings/{booking['id']}", {"status": "completed"}, token=iroda)
-        day = booking["booking_date"]
+        day = make_visit_past(self.db_path, booking["id"])
+        st, _ = self.request_json("PATCH", f"/api/stylist/bookings/{booking['id']}", {"status": "completed"}, token=iroda)
+        self.assertEqual(st, 200)
 
         st, a = self.request_json("GET", f"/api/stylist/analytics?from={day}&to={day}", token=iroda)
         self.assertEqual(st, 200)

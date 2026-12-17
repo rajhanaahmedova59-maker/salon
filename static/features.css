@@ -789,3 +789,109 @@
   display: block;
   margin-top: 6px;
 }
+
+/* фото баннера подставляются из каталога — пока их нет, не показываем пустую картинку */
+img[data-hero-photo]:not([src]) {
+  visibility: hidden;
+}
+
+/* Согласие на обработку данных в форме записи */
+.bk-consent {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin: 4px 0 12px;
+  font-size: 0.82rem;
+  line-height: 1.4;
+  color: var(--olx-muted, #b3a797);
+  cursor: pointer;
+}
+.bk-consent input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+  accent-color: var(--gold, #d4b072);
+}
+.bk-consent a {
+  color: var(--gold-light, #f0dcae);
+}
+
+/* WhatsApp клиенту из кабинета мастера */
+.mini-btn.wa {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+  border-color: var(--line-strong, rgba(212, 176, 114, 0.42));
+  color: var(--olx-text, #f4ede2);
+}
+.mini-btn.wa:hover {
+  border-color: var(--gold, #d4b072);
+}
+
+/* Страница о персональных данных */
+.privacy-doc {
+  max-width: 760px;
+  margin: 0 auto;
+  line-height: 1.6;
+}
+.privacy-doc h1 {
+  font-family: "Playfair Display", serif;
+  font-size: 1.7rem;
+  margin-bottom: 12px;
+}
+.privacy-doc h2 {
+  font-size: 1.05rem;
+  margin: 22px 0 8px;
+  color: var(--gold-light, #f0dcae);
+}
+.privacy-doc ul {
+  padding-left: 20px;
+}
+.privacy-back {
+  margin-top: 26px;
+}
+
+/* Модерация вопросов в кабинете салона */
+.faq-mod-item {
+  border: 1px solid var(--line, rgba(212, 176, 114, 0.16));
+  border-radius: 14px;
+  padding: 14px 16px;
+  margin-bottom: 12px;
+}
+.faq-mod-item.pending {
+  border-color: var(--line-strong, rgba(212, 176, 114, 0.42));
+}
+.faq-mod-meta {
+  font-size: 0.78rem;
+  color: var(--olx-soft, #85796b);
+  margin-bottom: 6px;
+}
+.faq-mod-q {
+  font-weight: 700;
+  margin-bottom: 10px;
+  word-break: break-word;
+}
+.faq-mod-item textarea {
+  width: 100%;
+  min-height: 70px;
+  resize: vertical;
+  font: inherit;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line, rgba(212, 176, 114, 0.16));
+  background: var(--ink, #0c0a09);
+  color: var(--olx-text, #f4ede2);
+}
+.faq-mod-item textarea:focus {
+  outline: none;
+  border-color: var(--gold, #d4b072);
+}
+.faq-mod-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}

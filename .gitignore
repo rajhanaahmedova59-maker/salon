@@ -10,3 +10,4 @@ __pycache__/
 
 # Секреты (токен Telegram-бота и т.п.)
 .env
+backups/

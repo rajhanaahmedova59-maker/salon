@@ -9,7 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/styles.css?v=19" />
   <link rel="stylesheet" href="/theme.css?v=5" />
-  <link rel="stylesheet" href="/features.css?v=1" />
+  <link rel="stylesheet" href="/features.css?v=2" />
 </head>
 <body>
   <!-- Заставка при входе -->
@@ -107,9 +107,9 @@
           </div>
         </div>
         <div class="hero-gallery" aria-hidden="true">
-          <div class="hero-photo hero-photo-main"><img src="/images/manzura.jpg" alt="" /></div>
-          <div class="hero-photo hero-photo-top"><img src="/images/iroda.jpg" alt="" /></div>
-          <div class="hero-photo hero-photo-bottom"><img src="/images/shabnam.jpg" alt="" /></div>
+          <div class="hero-photo hero-photo-main"><img data-hero-photo="0" alt="" /></div>
+          <div class="hero-photo hero-photo-top"><img data-hero-photo="1" alt="" /></div>
+          <div class="hero-photo hero-photo-bottom"><img data-hero-photo="2" alt="" /></div>
           <div class="hero-float-card">
             <span class="hero-float-icon">♡</span>
             <div>
@@ -326,7 +326,7 @@
         <aside class="ask-card">
           <span class="badge badge-teal">ПОДДЕРЖКА И ВОПРОСЫ</span>
           <h3>Задайте вопрос мастерам</h3>
-          <p>Не нашли ответ? Напишите вопрос — он сразу появится в общем списке.</p>
+          <p>Не нашли ответ? Напишите вопрос — салон ответит, и он появится в общем списке.</p>
           <form id="ask-form" class="ask-form">
             <div class="field">
               <label for="ask-name">Ваше имя (необязательно)</label>
@@ -425,6 +425,11 @@
               <label for="client-phone">Телефон</label>
               <input id="client-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+7 7__ ___ __ __" required />
             </div>
+
+            <label class="bk-consent">
+              <input id="client-consent" type="checkbox" />
+              <span>Согласен(на) на обработку имени и телефона для записи. <a href="/privacy" target="_blank" rel="noopener">Подробнее</a></span>
+            </label>
 
             <div id="booking-error" class="alert-error hidden"></div>
 
@@ -755,10 +760,10 @@
 
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
-  <script src="/i18n.js?v=1"></script>
-  <script src="/master-form.js?v=3"></script>
-  <script src="/features-ui.js?v=1"></script>
+  <script src="/i18n.js?v=2"></script>
+  <script src="/master-form.js?v=4"></script>
+  <script src="/features-ui.js?v=2"></script>
 
-  <script src="/app.js?v=22"></script>
+  <script src="/app.js?v=23"></script>
 </body>
 </html>
