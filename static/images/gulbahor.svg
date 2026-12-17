@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300">
+  <defs>
+    <linearGradient id="bgG" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fceef3"/>
+      <stop offset="58%" stop-color="#f4cad8"/>
+      <stop offset="100%" stop-color="#c85378"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#bgG)"/>
+  <circle cx="200" cy="150" r="108" fill="#ffffff" fill-opacity="0.58" stroke="#be123c" stroke-opacity="0.24" stroke-width="2"/>
+  <!-- Stylized Beauty Artist Portrait -->
+  <ellipse cx="200" cy="144" rx="34" ry="40" fill="#f3cbb8"/>
+  <path d="M164 142 C164 98 236 98 236 142 C230 118 212 110 200 110 C188 110 170 118 164 142 Z" fill="#2d1b20"/>
+  <!-- Delicate Eyes & Brows focus -->
+  <path d="M179 132 Q188 126 196 132" fill="none" stroke="#2d1b20" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M204 132 Q212 126 221 132" fill="none" stroke="#2d1b20" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M181 139 Q188 143 195 139" fill="none" stroke="#2d1b20" stroke-width="2" stroke-linecap="round"/>
+  <path d="M205 139 Q212 143 219 139" fill="none" stroke="#2d1b20" stroke-width="2" stroke-linecap="round"/>
+  <path d="M192 160 Q200 165 208 160" fill="none" stroke="#be123c" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M148 206 C158 178 242 178 252 206 L270 300 H130 Z" fill="#881337"/>
+  <!-- Botanical & Lash Sparkle -->
+  <path d="M84 120 L88 130 L98 134 L88 138 L84 148 L80 138 L70 134 L80 130 Z" fill="#ffffff" opacity="0.85"/>
+  <path d="M318 96 L321 103 L328 106 L321 109 L318 116 L315 109 L308 106 L315 103 Z" fill="#ffffff" opacity="0.85"/>
+</svg>

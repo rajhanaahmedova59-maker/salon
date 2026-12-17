@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>SAYRAM STYLE — Объявления стилистов Сайрама</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css?v=19" />
+  <link rel="stylesheet" href="/theme.css?v=5" />
+  <link rel="stylesheet" href="/features.css?v=1" />
+</head>
+<body>
+  <!-- Заставка при входе -->
+  <div id="intro-splash" class="intro-splash" aria-hidden="true">
+    <div class="intro-petals">
+      <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+    </div>
+    <div class="intro-center">
+      <div class="intro-flower">✿</div>
+      <div class="intro-logo">Sayram</div>
+      <div class="intro-sub">красота начинается здесь</div>
+      <div class="intro-line"></div>
+    </div>
+  </div>
+  <script>
+    if (sessionStorage.getItem("sayram_intro_seen")) {
+      document.getElementById("intro-splash").remove();
+    } else {
+      sessionStorage.setItem("sayram_intro_seen", "1");
+      setTimeout(() => document.getElementById("intro-splash")?.remove(), 3200);
+    }
+  </script>
+
+  <!-- OLX-Style Top Header -->
+  <header class="olx-header">
+    <div class="container header-inner">
+      <a href="#top" class="olx-logo" aria-label="SAYRAM STYLE">
+        <span class="olx-logo-text">
+          <strong>SAYRAM</strong>
+          <small>Услуги стилистов</small>
+        </span>
+      </a>
+
+      <nav class="nav-links" aria-label="Навигация">
+        <a href="#listings-section">Объявления</a>
+        <a href="#how-it-works">Как записаться</a>
+        <a href="#faq-section">Вопросы (FAQ)</a>
+        <a href="#contacts-section">Контакты</a>
+      </nav>
+
+      <div class="header-actions">
+        <div class="lang-switch" role="group" aria-label="Язык / Til">
+          <button type="button" class="lang-btn" data-lang="ru">RU</button>
+          <button type="button" class="lang-btn" data-lang="uz">UZ</button>
+        </div>
+
+        <button id="open-my-booking-btn" class="btn-olx-white my-booking-btn" type="button" title="Отменить, перенести или оценить запись">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+            <path d="M16 2v4M8 2v4M3 10h18"></path>
+          </svg>
+          <span>Моя запись</span>
+        </button>
+
+        <button id="fav-filter-btn" class="header-icon-btn" type="button" title="Избранные мастера">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+          </svg>
+          <span id="fav-count" class="fav-badge">0</span>
+        </button>
+
+        <button id="open-cabinet-btn" class="btn-olx-white" type="button">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+          <span id="cabinet-btn-label">Кабинет мастера</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Главный баннер -->
+    <section class="hero">
+      <div class="hero-deco hero-deco-1"></div>
+      <div class="hero-deco hero-deco-2"></div>
+      <div class="container hero-inner">
+        <div class="hero-text">
+          <span class="hero-kicker">✿ Салоны и стилисты Сайрама</span>
+          <h1 class="hero-title">Ваша красота —<br /><em>в надёжных руках</em></h1>
+          <p class="hero-lead">
+            Причёски, макияж, кератин, маникюр и свадебные образы. Выберите своего мастера
+            и запишитесь онлайн за одну минуту — без звонков и ожидания.
+          </p>
+          <div class="hero-actions">
+            <a href="#listings-section" class="btn-olx-primary hero-cta">Записаться к мастеру</a>
+            <a href="#how-it-works" class="hero-link">Как это работает →</a>
+          </div>
+          <div id="hero-promo" class="hero-promo hidden"></div>
+          <div class="hero-badges">
+            <span><strong>8</strong> мастеров</span>
+            <span id="hero-rating"><strong>★</strong> только реальные отзывы</span>
+            <span><strong>09:00–20:00</strong> каждый день</span>
+          </div>
+        </div>
+        <div class="hero-gallery" aria-hidden="true">
+          <div class="hero-photo hero-photo-main"><img src="/images/manzura.jpg" alt="" /></div>
+          <div class="hero-photo hero-photo-top"><img src="/images/iroda.jpg" alt="" /></div>
+          <div class="hero-photo hero-photo-bottom"><img src="/images/shabnam.jpg" alt="" /></div>
+          <div class="hero-float-card">
+            <span class="hero-float-icon">♡</span>
+            <div>
+              <strong>Онлайн-запись</strong>
+              <small>Свободные окна сегодня</small>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- OLX Search Bar Strip -->
+    <section class="olx-search-strip">
+      <div class="container">
+        <form id="search-form" class="olx-search-box" role="search">
+          <div class="search-field-main">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"></circle>
+              <path d="m21 21-4.3-4.3"></path>
+            </svg>
+            <input
+              id="search-input"
+              type="search"
+              placeholder="8 мастеров в Сайраме: причёски, кератин, макияж, Ирода..."
+            />
+          </div>
+
+          <div class="search-field-loc">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+              <circle cx="12" cy="10" r="3"></circle>
+            </svg>
+            <span>Сайрам, весь район</span>
+          </div>
+
+          <button type="submit" class="btn-olx-search">
+            <span>Поиск</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+              <circle cx="11" cy="11" r="8"></circle>
+              <path d="m21 21-4.3-4.3"></path>
+            </svg>
+          </button>
+        </form>
+
+        <!-- Live Marketplace Counters -->
+        <div class="olx-quick-strip">
+          <span class="quick-pill">
+            <span class="dot-live"></span>
+            Мастеров в каталоге: <strong id="stat-total-stylists">8</strong>
+          </span>
+          <span class="quick-pill">
+            Свободны сейчас: <strong id="stat-free-stylists">—</strong>
+          </span>
+          <span class="quick-pill">
+            Окон сегодня: <strong id="stat-free-slots">—</strong>
+          </span>
+          <span class="quick-pill quick-pill-lock">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+            Каждый стилист видит только своих клиентов
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- OLX Categories Grid -->
+    <section class="olx-categories-section">
+      <div class="container">
+        <h1 class="olx-section-title">Главные рубрики услуг в Сайраме</h1>
+        <div class="olx-categories-grid" id="category-pills" role="tablist">
+          <button class="olx-cat-card active" data-category="all" type="button">
+            <span class="cat-circle cat-mint">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+                <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+                <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+                <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+              </svg>
+            </span>
+            <span>Все мастера</span>
+          </button>
+          <button class="olx-cat-card" data-category="bridal" type="button">
+            <span class="cat-circle cat-peach">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"></path>
+              </svg>
+            </span>
+            <span>Свадебный образ</span>
+          </button>
+          <button class="olx-cat-card" data-category="color" type="button">
+            <span class="cat-circle cat-purple">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path>
+              </svg>
+            </span>
+            <span>Окрашивание и кератин</span>
+          </button>
+          <button class="olx-cat-card" data-category="makeup" type="button">
+            <span class="cat-circle cat-pink">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3l1.9 5.8H20l-4.9 3.6 1.9 5.8L12 14.6l-5 3.6 1.9-5.8L4 8.8h6.1z"></path>
+              </svg>
+            </span>
+            <span>Макияж и брови</span>
+          </button>
+          <button class="olx-cat-card" data-category="women" type="button">
+            <span class="cat-circle cat-sky">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"></path>
+              </svg>
+            </span>
+            <span>Женский стилист</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- OLX Listings Feed -->
+    <section id="listings-section" class="olx-listings-section">
+      <div class="container">
+        <div class="olx-toolbar">
+          <div class="toolbar-left">
+            <h2 id="listings-heading">Объявления мастеров Сайрама</h2>
+            <span id="listings-count" class="listings-count">Найдено: 8</span>
+          </div>
+
+          <div class="toolbar-controls">
+            <label class="olx-check-pill">
+              <input id="available-only-toggle" type="checkbox" />
+              <span>Только свободные сейчас</span>
+            </label>
+
+            <select id="sort-select" class="olx-select" aria-label="Сортировка">
+              <option value="default">Рекомендованные</option>
+              <option value="price_asc">Сначала дешевле</option>
+              <option value="price_desc">Сначала дороже</option>
+              <option value="rating">Самые рейтинговые</option>
+            </select>
+
+            <div class="view-switcher" aria-label="Вид списка">
+              <button id="view-list-btn" class="view-btn active" type="button" title="Список">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <line x1="8" y1="6" x2="21" y2="6"></line>
+                  <line x1="8" y1="12" x2="21" y2="12"></line>
+                  <line x1="8" y1="18" x2="21" y2="18"></line>
+                  <line x1="3" y1="6" x2="3.01" y2="6"></line>
+                  <line x1="3" y1="12" x2="3.01" y2="12"></line>
+                  <line x1="3" y1="18" x2="3.01" y2="18"></line>
+                </svg>
+              </button>
+              <button id="view-grid-btn" class="view-btn" type="button" title="Плитка">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="3" y="3" width="7" height="7"></rect>
+                  <rect x="14" y="3" width="7" height="7"></rect>
+                  <rect x="14" y="14" width="7" height="7"></rect>
+                  <rect x="3" y="14" width="7" height="7"></rect>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="stylists-grid" class="olx-listings list-mode">
+          <!-- Rendered dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- How it works (OLX trust banner style) -->
+    <section id="how-it-works" class="olx-info-band">
+      <div class="container">
+        <div class="info-band-head">
+          <h2>Как работает онлайн-запись на SAYRAM STYLE</h2>
+          <p>Удобно как в OLX: видите цену, свободное время и сразу бронируете без лишних звонков</p>
+        </div>
+
+        <div class="steps-grid">
+          <div class="step-card">
+            <span class="step-num">01</span>
+            <h3>Выберите объявление мастера</h3>
+            <p>Сравните 8 стилистов Сайрама, список услуг и точные цены в тенге (₸).</p>
+          </div>
+          <div class="step-card">
+            <span class="step-num">02</span>
+            <h3>Проверьте свободные часы</h3>
+            <p>В карточке видны свободные окна на сегодня и ближайшие 7 дней.</p>
+          </div>
+          <div class="step-card">
+            <span class="step-num">03</span>
+            <h3>Свободен — сразу «Принято»</h3>
+            <p>Если мастер свободен, запись автоматически подтверждается с выдачей кода талона.</p>
+          </div>
+          <div class="step-card">
+            <span class="step-num">04</span>
+            <h3>Полная приватность мастеров</h3>
+            <p>Каждый стилист входит по PIN-коду и видит только своих клиентов.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ / Questions Section -->
+    <section id="faq-section" class="olx-faq-section">
+      <div class="container faq-layout">
+        <div class="faq-main">
+          <h2 class="olx-section-title" style="text-align:left;margin-bottom:18px;">Часто задаваемые вопросы</h2>
+          <div id="faq-list" class="faq-list">
+            <!-- Rendered dynamically -->
+          </div>
+        </div>
+
+        <aside class="ask-card">
+          <span class="badge badge-teal">ПОДДЕРЖКА И ВОПРОСЫ</span>
+          <h3>Задайте вопрос мастерам</h3>
+          <p>Не нашли ответ? Напишите вопрос — он сразу появится в общем списке.</p>
+          <form id="ask-form" class="ask-form">
+            <div class="field">
+              <label for="ask-name">Ваше имя (необязательно)</label>
+              <input id="ask-name" type="text" placeholder="Например: Тимур" maxlength="60" />
+            </div>
+            <div class="field">
+              <label for="ask-topic">Тема вопроса</label>
+              <select id="ask-topic">
+                <option value="Общий вопрос">Общий вопрос</option>
+                <option value="Порядок записи">Порядок записи</option>
+                <option value="Цены и оплата">Цены и оплата</option>
+                <option value="Выезд на дом">Выезд на дом</option>
+                <option value="Конфиденциальность">Конфиденциальность</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="ask-question">Ваш вопрос *</label>
+              <textarea id="ask-question" rows="4" required placeholder="Напишите ваш вопрос здесь..."></textarea>
+            </div>
+            <button type="submit" class="btn-olx-primary full-width">Отправить вопрос</button>
+          </form>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Контакты, карта, скидки -->
+    <section id="contacts-section" class="contacts-section">
+      <div class="container contacts-layout">
+        <div class="contacts-info">
+          <h2 class="olx-section-title" style="text-align:left;margin-bottom:14px;">Контакты и как добраться</h2>
+          <p class="contacts-address" id="contacts-address">Сайрам</p>
+          <div class="contacts-buttons" id="contacts-buttons"></div>
+          <div class="contacts-perks" id="contacts-perks"></div>
+        </div>
+        <div class="contacts-map" id="contacts-map"></div>
+      </div>
+    </section>
+  </main>
+
+  <a id="wa-float" class="wa-float hidden" href="#" target="_blank" rel="noopener" aria-label="Написать в WhatsApp" title="Написать в WhatsApp">
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2s.2-1.1.2-1.2-.2-.2-.5-.3z"/></svg>
+  </a>
+
+  <footer class="olx-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>SAYRAM STYLE</strong>
+        <p>Сайрам • Каталог услуг и онлайн-запись к лучшим стилистам</p>
+      </div>
+      <div class="footer-note">
+        Изоляция данных между стилистами защищена на уровне сервера.
+        <a href="/salon" class="footer-salon-link">Вход для салона</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Booking Modal -->
+  <div id="booking-modal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Запись к мастеру">
+    <div class="modal-backdrop" data-close-modal="booking-modal"></div>
+    <div class="modal-panel booking-panel bk-panel">
+      <button class="modal-close" type="button" data-close-modal="booking-modal" aria-label="Закрыть">✕</button>
+
+      <div id="booking-form-view">
+        <form id="booking-form" class="bk-layout" novalidate>
+          <div class="bk-main">
+            <section class="bk-step">
+              <h3 class="bk-step-title"><span class="bk-num">1</span>Услуга</h3>
+              <div id="booking-services-list" class="bk-services"></div>
+            </section>
+
+            <section class="bk-step">
+              <h3 class="bk-step-title"><span class="bk-num">2</span>Мастер</h3>
+              <div id="booking-masters-list" class="bk-chips"></div>
+            </section>
+
+            <section class="bk-step">
+              <h3 class="bk-step-title"><span class="bk-num">3</span>День и время</h3>
+              <div id="booking-dates-list" class="bk-days"></div>
+              <div id="slot-availability-hint" class="bk-hint"></div>
+              <div id="booking-slots-grid" class="bk-times"></div>
+            </section>
+          </div>
+
+          <aside class="bk-summary">
+            <h3 class="bk-summary-title">Ваша запись</h3>
+            <div class="bk-sum-row"><span>Услуга</span><strong id="sum-service">—</strong></div>
+            <div class="bk-sum-row"><span>Мастер</span><strong id="sum-master">—</strong></div>
+            <div class="bk-sum-row"><span>Когда</span><strong id="sum-when">—</strong></div>
+            <div class="bk-sum-total"><span>Итого</span><strong id="sum-total">—</strong></div>
+
+            <div class="bk-field">
+              <label for="client-name">Ваше имя</label>
+              <input id="client-name" type="text" autocomplete="name" required />
+            </div>
+            <div class="bk-field">
+              <label for="client-phone">Телефон</label>
+              <input id="client-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+7 7__ ___ __ __" required />
+            </div>
+
+            <div id="booking-error" class="alert-error hidden"></div>
+
+            <button id="submit-booking-btn" type="submit" class="bk-submit" disabled>Записаться</button>
+            <p class="bk-footnote">
+              Если время свободно, запись подтверждается сразу. Имя и телефон видит только этот мастер.
+            </p>
+          </aside>
+        </form>
+      </div>
+
+      <div id="booking-success-view" class="hidden">
+        <div class="ticket-box">
+          <div class="ticket-check">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+          </div>
+          <span class="badge badge-emerald">ПРИНЯТО</span>
+          <h3 id="booking-success-msg">Ваша запись подтверждена!</h3>
+          <div class="ticket-code" id="ticket-code">SYR-0000</div>
+          <div class="ticket-details" id="ticket-details"></div>
+          <p class="ticket-hint">Сохраните код — по нему и телефону можно отменить или перенести запись в разделе «Моя запись».</p>
+          <button id="close-success-btn" type="button" class="btn-olx-primary full-width">Отлично, спасибо!</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stylist Private Cabinet Modal -->
+  <div id="cabinet-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="cabinet-modal-title">
+    <div class="modal-backdrop" data-close-modal="cabinet-modal"></div>
+    <div class="modal-panel cabinet-panel">
+      <button class="modal-close" type="button" data-close-modal="cabinet-modal" aria-label="Закрыть">✕</button>
+
+      <!-- Login View -->
+      <div id="cabinet-login-view">
+        <div class="cabinet-head">
+          <span class="badge badge-teal">ЛИЧНЫЙ КАБИНЕТ</span>
+          <h2 id="cabinet-modal-title">Вход для стилиста</h2>
+          <p>
+            Каждый стилист видит <strong>только своих клиентов</strong>.
+            Записи и контакты клиентов других мастеров полностью закрыты!
+          </p>
+        </div>
+
+        <form id="stylist-login-form" class="login-form">
+          <div class="two-col">
+            <div class="field">
+              <label for="login-username">Логин (username)</label>
+              <input id="login-username" type="text" required placeholder="Ваш логин" autocomplete="username" />
+            </div>
+            <div class="field">
+              <label for="login-pin">PIN-код</label>
+              <input id="login-pin" type="password" inputmode="numeric" required placeholder="4 цифры PIN" autocomplete="current-password" />
+            </div>
+          </div>
+          <div id="login-error" class="alert-error hidden"></div>
+          <button type="submit" class="btn-olx-primary full-width">Войти в кабинет</button>
+        </form>
+
+        <div class="cabinet-register-cta">
+          <div>
+            <strong>Новый мастер в салоне?</strong>
+            <small>Добавьте его сами — понадобится PIN салона.</small>
+          </div>
+          <button id="open-register-btn" type="button" class="btn-olx-outline-sm">+ Добавить мастера</button>
+        </div>
+      </div>
+
+      <!-- Add Master View -->
+      <div id="cabinet-register-view" class="hidden">
+        <button id="register-back-btn" type="button" class="ms-link cabinet-back">← Назад ко входу</button>
+        <div id="register-form-root"></div>
+      </div>
+
+      <!-- Authenticated Dashboard View -->
+      <div id="cabinet-dashboard-view" class="hidden">
+        <div class="dash-topbar">
+          <div class="dash-profile" id="dash-profile-info"></div>
+          <div class="dash-actions">
+            <button id="toggle-availability-btn" type="button" class="btn btn-status"></button>
+            <button id="open-pin-btn" type="button" class="btn-olx-outline-sm">Сменить PIN</button>
+            <button id="logout-stylist-btn" type="button" class="btn-olx-outline-sm">Выйти</button>
+          </div>
+        </div>
+
+        <form id="pin-form" class="pin-form hidden" novalidate>
+          <div class="pin-form-head">
+            <strong>Смена PIN-кода</strong>
+            <small>После смены все другие входы в ваш кабинет будут закрыты.</small>
+          </div>
+          <div class="pin-form-grid">
+            <div class="field">
+              <label for="pin-current">Текущий PIN</label>
+              <input id="pin-current" type="password" inputmode="numeric" maxlength="4" autocomplete="current-password" />
+            </div>
+            <div class="field">
+              <label for="pin-new">Новый PIN</label>
+              <input id="pin-new" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password" placeholder="4 цифры" />
+            </div>
+            <div class="field">
+              <label for="pin-repeat">Повторите новый PIN</label>
+              <input id="pin-repeat" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password" />
+            </div>
+          </div>
+          <div id="pin-error" class="alert-error hidden"></div>
+          <div class="ms-actions">
+            <button id="pin-cancel" type="button" class="btn-olx-outline-sm">Отмена</button>
+            <button id="pin-submit" type="submit" class="btn-olx-primary">Сохранить PIN</button>
+          </div>
+        </form>
+
+        <div class="dash-tabs" id="dash-tabs" role="tablist">
+          <button type="button" class="dash-tab active" data-tab="main">Записи и финансы</button>
+          <button type="button" class="dash-tab" data-tab="profile">Профиль и услуги</button>
+          <button type="button" class="dash-tab" data-tab="portfolio">Портфолио</button>
+          <button type="button" class="dash-tab" data-tab="daysoff">Выходные</button>
+          <button type="button" class="dash-tab" data-tab="reviews">Отзывы</button>
+        </div>
+
+        <div class="dash-pane hidden" data-pane="profile">
+          <div id="profile-form-root"></div>
+        </div>
+
+        <div class="dash-pane hidden" data-pane="portfolio">
+          <div class="pf-head">
+            <div>
+              <strong>Мои работы</strong>
+              <small>Клиенты видят их в вашей карточке. До 12 фото.</small>
+            </div>
+            <label class="btn-olx-primary pf-upload">
+              + Добавить фото
+              <input id="pf-input" type="file" accept="image/jpeg,image/png,image/webp" hidden />
+            </label>
+          </div>
+          <input id="pf-caption" class="pf-caption" type="text" maxlength="80" placeholder="Подпись к следующему фото (необязательно)" />
+          <div id="pf-grid" class="pf-grid"></div>
+        </div>
+
+        <div class="dash-pane hidden" data-pane="daysoff">
+          <form id="dayoff-form" class="dayoff-form" novalidate>
+            <div class="field">
+              <label for="dayoff-from">Не работаю с</label>
+              <input id="dayoff-from" type="date" />
+            </div>
+            <div class="field">
+              <label for="dayoff-to">по</label>
+              <input id="dayoff-to" type="date" />
+            </div>
+            <button type="submit" class="btn-olx-primary">Закрыть запись</button>
+          </form>
+          <p class="ms-help">В эти дни клиенты не смогут записаться к вам. Уже существующие записи не отменяются — мы покажем их, чтобы вы предупредили клиентов.</p>
+          <div id="dayoff-conflicts"></div>
+          <div id="dayoff-list" class="dayoff-list"></div>
+        </div>
+
+        <div class="dash-pane hidden" data-pane="reviews">
+          <div id="my-reviews"></div>
+        </div>
+
+        <div class="dash-pane" data-pane="main">
+        <div class="isolation-banner">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+          </svg>
+          <span id="isolation-banner-text">Конфиденциальность активна: показаны только ваши клиенты.</span>
+        </div>
+
+        <div class="dash-stats" id="dash-stats"></div>
+
+        <div class="finance-section">
+          <div class="dash-bookings-head">
+            <h3>Мой доход, расходы и прибыль</h3>
+            <div class="finance-periods" id="finance-periods">
+              <button type="button" class="finance-period" data-period="today">Сегодня</button>
+              <button type="button" class="finance-period" data-period="week">Неделя</button>
+              <button type="button" class="finance-period active" data-period="month">Месяц</button>
+              <button type="button" class="finance-period" data-period="all">Всё время</button>
+            </div>
+          </div>
+          <div class="finance-cards" id="finance-cards"></div>
+          <div class="finance-note">
+            Заработано — только выполненные записи. Ожидается — подтверждённые, но ещё не выполненные.
+            Прибыль = заработано − расходы.
+          </div>
+          <div class="finance-table-wrap">
+            <table class="finance-table">
+              <thead>
+                <tr>
+                  <th>Месяц</th>
+                  <th>Заработано</th>
+                  <th>Расходы</th>
+                  <th>Прибыль</th>
+                </tr>
+              </thead>
+              <tbody id="finance-months"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="finance-section stylist-analytics">
+          <div class="an-compare-head">
+            <h3>Моя аналитика</h3>
+            <small id="sa-prev-label" class="owner-range-label"></small>
+          </div>
+          <div class="an-note">Период выбирается кнопками выше. Сравнение — с предыдущим периодом такой же длины.</div>
+          <div class="an-compare" id="sa-compare"></div>
+
+          <div class="an-insights" id="sa-insights"></div>
+
+          <div class="owner-grid">
+            <div>
+              <h3 class="owner-subtitle">Популярные услуги</h3>
+              <div id="sa-services" class="owner-bars"></div>
+            </div>
+            <div>
+              <h3 class="owner-subtitle">Мои клиенты</h3>
+              <div class="an-clients" id="sa-clients"></div>
+              <h3 class="owner-subtitle">Лучшие клиенты</h3>
+              <div id="sa-top-clients"></div>
+            </div>
+          </div>
+
+          <div class="owner-grid">
+            <div>
+              <h3 class="owner-subtitle">Записи по дням недели</h3>
+              <div id="sa-weekdays" class="owner-days an-columns"></div>
+            </div>
+            <div>
+              <h3 class="owner-subtitle">Популярные часы</h3>
+              <div id="sa-hours" class="owner-days an-columns"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="dash-bookings-head">
+          <h3>Записанные к вам клиенты</h3>
+          <button id="refresh-bookings-btn" type="button" class="btn-olx-outline-sm">Обновить</button>
+        </div>
+
+        <div id="dash-bookings-list" class="dash-bookings-list"></div>
+
+        <div class="dash-expenses-section">
+          <div class="dash-bookings-head" style="margin-top:22px;">
+            <h3>Расходы мастера</h3>
+            <span id="dash-expenses-total" class="badge badge-rose">0 ₸</span>
+          </div>
+
+          <form id="expense-form" class="expense-form">
+            <div class="expense-form-grid">
+              <div class="field expense-title-field">
+                <label for="expense-title">Название расхода *</label>
+                <input id="expense-title" type="text" required autocomplete="off" placeholder="Нажмите, чтобы выбрать из списка" />
+                <div id="expense-suggest" class="expense-suggest hidden" role="listbox"></div>
+              </div>
+              <div class="field">
+                <label for="expense-category">Категория</label>
+                <select id="expense-category">
+                  <option value="Материалы">Материалы</option>
+                  <option value="Аренда">Аренда</option>
+                  <option value="Инструменты">Инструменты</option>
+                  <option value="Реклама">Реклама</option>
+                  <option value="Прочее">Прочее</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="expense-amount">Сумма (₸) *</label>
+                <input id="expense-amount" type="number" min="1" step="100" required placeholder="5000" />
+              </div>
+              <div class="field">
+                <label for="expense-date">Дата</label>
+                <input id="expense-date" type="date" />
+              </div>
+            </div>
+            <div class="expense-form-bottom">
+              <input id="expense-note" type="text" placeholder="Комментарий (необязательно)" />
+              <button type="submit" class="btn-olx-primary">Добавить расход</button>
+            </div>
+          </form>
+
+          <div id="dash-expenses-list" class="dash-bookings-list" style="margin-top:12px;"></div>
+        </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Профиль мастера: портфолио, отзывы, контакты -->
+  <div id="profile-modal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Профиль мастера">
+    <div class="modal-backdrop" data-close-modal="profile-modal"></div>
+    <div class="modal-panel profile-panel">
+      <button class="modal-close" type="button" data-close-modal="profile-modal" aria-label="Закрыть">✕</button>
+      <div id="profile-root"></div>
+    </div>
+  </div>
+
+  <!-- Моя запись: найти по коду и телефону -->
+  <div id="my-booking-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="mb-title">
+    <div class="modal-backdrop" data-close-modal="my-booking-modal"></div>
+    <div class="modal-panel mb-panel">
+      <button class="modal-close" type="button" data-close-modal="my-booking-modal" aria-label="Закрыть">✕</button>
+      <h2 id="mb-title" class="mb-title">Моя запись</h2>
+      <p class="mb-lead">Введите код с талона и телефон, на который записывались. Можно отменить или перенести запись, а после визита — поставить оценку мастеру.</p>
+      <form id="mb-form" class="mb-form" novalidate>
+        <div class="field">
+          <label for="mb-code">Код записи</label>
+          <input id="mb-code" type="text" maxlength="12" placeholder="SYR-1234" autocomplete="off" />
+        </div>
+        <div class="field">
+          <label for="mb-phone">Телефон</label>
+          <input id="mb-phone" type="tel" inputmode="tel" placeholder="+7 7__ ___ __ __" />
+        </div>
+        <button type="submit" class="btn-olx-primary">Найти</button>
+      </form>
+      <div id="mb-error" class="alert-error hidden"></div>
+      <div id="mb-result"></div>
+    </div>
+  </div>
+
+  <!-- Просмотр фото портфолио -->
+  <div id="lightbox" class="lightbox hidden" role="dialog" aria-modal="true" aria-label="Фото работы">
+    <button type="button" class="lightbox-close" aria-label="Закрыть">✕</button>
+    <button type="button" class="lightbox-nav prev" aria-label="Предыдущее">‹</button>
+    <figure><img id="lightbox-img" alt="" /><figcaption id="lightbox-caption"></figcaption></figure>
+    <button type="button" class="lightbox-nav next" aria-label="Следующее">›</button>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="/i18n.js?v=1"></script>
+  <script src="/master-form.js?v=3"></script>
+  <script src="/features-ui.js?v=1"></script>
+
+  <script src="/app.js?v=22"></script>
+</body>
+</html>

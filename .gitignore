@@ -1,0 +1,12 @@
+# База и её копии: внутри имена и телефоны клиентов, хэши PIN
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# Python
+__pycache__/
+*.pyc
+
+# Секреты (токен Telegram-бота и т.п.)
+.env

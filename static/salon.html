@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Кабинет салона — SAYRAM</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css?v=19" />
+  <link rel="stylesheet" href="/theme.css?v=5" />
+  <link rel="stylesheet" href="/features.css?v=1" />
+</head>
+<body class="salon-page">
+  <header class="olx-header">
+    <div class="container header-inner">
+      <a href="/salon" class="olx-logo" aria-label="SAYRAM — кабинет салона">
+        <span class="olx-logo-text">
+          <strong>SAYRAM</strong>
+          <small>Кабинет салона</small>
+        </span>
+      </a>
+      <a href="/" class="btn-olx-white">← На сайт</a>
+    </div>
+  </header>
+
+  <main class="container salon-main">
+    <div class="salon-card">
+      <div id="owner-login-view">
+        <div class="cabinet-head">
+          <span class="badge badge-teal">ДЛЯ ВЛАДЕЛЬЦА</span>
+          <h2>Кабинет салона</h2>
+          <p>Сколько клиентов пришло, доход, расходы и прибыль по всем мастерам. Введите PIN салона.</p>
+        </div>
+        <form id="owner-login-form" class="login-form">
+          <div class="field">
+            <label for="owner-pin">PIN салона</label>
+            <input id="owner-pin" type="password" inputmode="numeric" autocomplete="off" required placeholder="••••" />
+          </div>
+          <div id="owner-login-error" class="alert-error hidden"></div>
+          <button type="submit" class="btn-olx-primary full-width">Открыть отчёт</button>
+        </form>
+      </div>
+
+      <div id="owner-report-view" class="hidden">
+        <div class="owner-head">
+          <div>
+            <span class="badge badge-teal">ОТЧЁТ САЛОНА</span>
+            <h2>Итоги салона</h2>
+            <small id="owner-range-label" class="owner-range-label"></small>
+          </div>
+          <div class="ms-row-actions">
+            <button id="owner-export-btn" type="button" class="btn-olx-outline-sm" title="Отчёт за выбранный период: мастера, записи, расходы">⬇ Скачать Excel</button>
+            <button id="owner-logout-btn" type="button" class="btn-olx-outline-sm">Выйти</button>
+          </div>
+        </div>
+
+        <div class="owner-filters">
+          <div class="finance-periods" id="owner-periods">
+            <button type="button" class="finance-period" data-period="today">Сегодня</button>
+            <button type="button" class="finance-period" data-period="week">Неделя</button>
+            <button type="button" class="finance-period active" data-period="month">Месяц</button>
+            <button type="button" class="finance-period" data-period="all">Всё время</button>
+          </div>
+          <div class="owner-custom-range">
+            <input id="owner-from" type="date" aria-label="С даты" />
+            <span>—</span>
+            <input id="owner-to" type="date" aria-label="По дату" />
+            <button id="owner-apply-range" type="button" class="btn-olx-outline-sm">Показать</button>
+          </div>
+        </div>
+
+        <div class="owner-tabs" role="tablist">
+          <button type="button" class="owner-tab active" data-tab="report" role="tab">Отчёт</button>
+          <button type="button" class="owner-tab" data-tab="analytics" role="tab">Аналитика</button>
+          <button type="button" class="owner-tab" data-tab="masters" role="tab">Мастера</button>
+          <button type="button" class="owner-tab" data-tab="settings" role="tab">Контакты и скидки</button>
+        </div>
+
+        <div id="tab-settings" class="hidden">
+          <form id="settings-form" class="settings-form" novalidate>
+            <div class="settings-card">
+              <h3>Контакты салона</h3>
+              <p class="ms-help">Показываются на сайте: кнопки WhatsApp и Instagram, карта и адрес. Пустое поле — кнопка не показывается.</p>
+              <div class="settings-grid">
+                <div class="field"><label for="st-phone">Телефон</label><input id="st-phone" type="tel" maxlength="30" placeholder="+7 701 123 45 67" /></div>
+                <div class="field"><label for="st-whatsapp">WhatsApp</label><input id="st-whatsapp" type="tel" maxlength="20" placeholder="+7 701 123 45 67" /></div>
+                <div class="field"><label for="st-instagram">Instagram</label><input id="st-instagram" type="text" maxlength="60" placeholder="@sayram.style" /></div>
+              </div>
+              <div class="field" style="margin-top:12px;"><label for="st-address">Адрес для карты</label><input id="st-address" type="text" maxlength="160" placeholder="Сайрам, ул. Ибрагим Ата 18" /></div>
+            </div>
+
+            <div class="settings-card">
+              <label class="switch-row"><input id="st-promo-on" type="checkbox" /> Скидка в «тихие часы»</label>
+              <p class="ms-help">Скидка на время, когда мало записей. Такое время отмечено на сайте значком «−%».</p>
+              <div class="settings-grid">
+                <div class="field"><label for="st-promo-pct">Скидка, %</label><input id="st-promo-pct" type="number" min="1" max="50" /></div>
+                <div class="field"><label for="st-promo-from">С</label><input id="st-promo-from" type="time" /></div>
+                <div class="field"><label for="st-promo-to">До</label><input id="st-promo-to" type="time" /></div>
+              </div>
+              <div class="field" style="margin-top:12px;"><label>Дни недели</label><div class="weekday-pick" id="st-promo-days"></div></div>
+            </div>
+
+            <div class="settings-card">
+              <label class="switch-row"><input id="st-loyal-on" type="checkbox" /> Скидка постоянным клиентам</label>
+              <p class="ms-help">Считаются выполненные визиты по номеру телефона во всём салоне.</p>
+              <div class="settings-grid">
+                <div class="field"><label for="st-loyal-every">Каждый N-й визит</label><input id="st-loyal-every" type="number" min="2" max="20" /></div>
+                <div class="field"><label for="st-loyal-pct">Скидка, %</label><input id="st-loyal-pct" type="number" min="1" max="50" /></div>
+              </div>
+            </div>
+
+            <div class="settings-card">
+              <h3>Уведомления в Telegram</h3>
+              <p class="ms-help" id="st-telegram-status"></p>
+            </div>
+
+            <div id="settings-error" class="alert-error hidden"></div>
+            <div class="ms-actions"><button type="submit" class="btn-olx-primary">Сохранить настройки</button></div>
+          </form>
+        </div>
+
+        <div id="tab-masters" class="hidden">
+          <div class="ms-head">
+            <h3 class="owner-subtitle">Мастера салона <span id="ms-count" class="owner-muted"></span></h3>
+            <button id="ms-open-form" type="button" class="btn-olx-primary">+ Добавить мастера</button>
+          </div>
+
+          <div id="ms-form-root" class="hidden"></div>
+          <div id="ms-edit-root" class="hidden"></div>
+
+          <div id="ms-list" class="ms-list"></div>
+        </div>
+
+        <div id="tab-report">
+        <div class="owner-kpis" id="owner-kpis"></div>
+
+        <h3 class="owner-subtitle">По мастерам</h3>
+        <div class="finance-table-wrap">
+          <table class="finance-table owner-table">
+            <thead>
+              <tr>
+                <th>Мастер</th>
+                <th>Пришло</th>
+                <th>Клиентов</th>
+                <th>Впереди</th>
+                <th>Отмены</th>
+                <th>Доход</th>
+                <th>Расходы</th>
+                <th>Прибыль</th>
+                <th>Ср. чек</th>
+              </tr>
+            </thead>
+            <tbody id="owner-stylists"></tbody>
+          </table>
+        </div>
+
+        <div class="owner-grid">
+          <div>
+            <h3 class="owner-subtitle">Популярные услуги</h3>
+            <div id="owner-services" class="owner-bars"></div>
+          </div>
+          <div>
+            <h3 class="owner-subtitle">Расходы по категориям</h3>
+            <div id="owner-expense-cats" class="owner-bars"></div>
+          </div>
+        </div>
+
+        <h3 class="owner-subtitle">Доход по дням</h3>
+        <div id="owner-days" class="owner-days"></div>
+        </div>
+
+        <div id="tab-analytics" class="hidden">
+          <div class="an-compare-head">
+            <h3 class="owner-subtitle">Сравнение с прошлым периодом</h3>
+            <small id="an-prev-label" class="owner-range-label"></small>
+          </div>
+          <div class="an-compare" id="an-compare"></div>
+
+          <div class="an-insights" id="an-insights"></div>
+
+          <div class="owner-grid">
+            <div>
+              <h3 class="owner-subtitle">Загрузка мастеров</h3>
+              <div class="an-note" id="an-occupancy-note"></div>
+              <div id="an-occupancy" class="owner-bars"></div>
+            </div>
+            <div>
+              <h3 class="owner-subtitle">Клиенты</h3>
+              <div class="an-clients" id="an-clients"></div>
+              <h3 class="owner-subtitle">Лучшие клиенты</h3>
+              <div id="an-top-clients"></div>
+            </div>
+          </div>
+
+          <div class="owner-grid">
+            <div>
+              <h3 class="owner-subtitle">Записи по дням недели</h3>
+              <div id="an-weekdays" class="owner-days an-columns"></div>
+            </div>
+            <div>
+              <h3 class="owner-subtitle">Популярные часы</h3>
+              <div id="an-hours" class="owner-days an-columns"></div>
+            </div>
+          </div>
+
+          <h3 class="owner-subtitle">Направления салона</h3>
+          <div id="an-categories" class="owner-bars"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+  <script src="/master-form.js?v=3"></script>
+  <script src="/salon.js?v=6"></script>
+</body>
+</html>

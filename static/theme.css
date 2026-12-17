@@ -1,0 +1,922 @@
+/* =====================================================================
+   SAYRAM — тёмная премиум-тема (чёрный + золото).
+   Подключается ПОСЛЕ styles.css и перекрывает только цвета и фоны.
+   Чтобы вернуть старый розовый дизайн — уберите <link> на theme.css.
+   ===================================================================== */
+
+:root {
+  --gold: #d4b072;
+  --gold-light: #f0dcae;
+  --gold-dark: #9c7a3c;
+  --gold-grad: linear-gradient(120deg, #a8823f 0%, #e9cf96 48%, #b38c48 100%);
+  --gold-glow: rgba(212, 176, 114, 0.35);
+
+  --ink: #0c0a09;
+  --ink-2: #14110f;
+  --ink-3: #1c1815;
+  --ink-4: #26201c;
+  --line: rgba(212, 176, 114, 0.16);
+  --line-strong: rgba(212, 176, 114, 0.42);
+
+  /* старые переменные проекта → новая палитра */
+  --olx-teal: #d4b072;
+  --olx-teal-hover: #e6c98e;
+  --olx-mint: #f0dcae;
+  --olx-mint-soft: rgba(212, 176, 114, 0.1);
+  --olx-bg: #0c0a09;
+  --olx-surface: #1c1815;
+  --olx-white: #14110f;
+  --olx-border: rgba(212, 176, 114, 0.16);
+  --olx-text: #f4ede2;
+  --olx-muted: #b3a797;
+  --olx-soft: #85796b;
+  --emerald: #86d3a2;
+  --emerald-bg: rgba(134, 211, 162, 0.12);
+  --rose: #f08a98;
+  --rose-bg: rgba(240, 138, 152, 0.12);
+  --amber-bg: rgba(212, 176, 114, 0.14);
+  --amber-text: #f0dcae;
+  --blush: #d4b072;
+  --lavender: #2a241f;
+  --shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 14px 36px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 30px 80px rgba(0, 0, 0, 0.6);
+  color-scheme: dark;
+}
+
+/* ---------- Фон страницы: золотые свечения + тонкий узор ---------- */
+body {
+  color: var(--olx-text);
+  background:
+    radial-gradient(900px 520px at 100% -5%, rgba(212, 176, 114, 0.16) 0%, rgba(212, 176, 114, 0) 62%),
+    radial-gradient(760px 520px at -10% 38%, rgba(156, 122, 60, 0.12) 0%, rgba(156, 122, 60, 0) 62%),
+    radial-gradient(900px 600px at 60% 105%, rgba(212, 176, 114, 0.1) 0%, rgba(212, 176, 114, 0) 60%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44' viewBox='0 0 44 44'%3E%3Cpath d='M22 0 44 22 22 44 0 22Z' fill='none' stroke='%23d4b072' stroke-opacity='0.045' stroke-width='1'/%3E%3C/svg%3E"),
+    var(--ink);
+  background-attachment: fixed, fixed, fixed, fixed, fixed;
+}
+
+::selection {
+  background: rgba(212, 176, 114, 0.35);
+  color: #fff;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: var(--ink);
+}
+::-webkit-scrollbar-thumb {
+  background: #3a322a;
+  border-radius: 10px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--gold-dark);
+}
+
+/* ---------- Шапка ---------- */
+.olx-header {
+  background: rgba(12, 10, 9, 0.82);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  border-bottom: 1px solid var(--line);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+.olx-logo,
+.olx-logo-text strong {
+  color: var(--gold-light);
+}
+.olx-logo-text strong::before {
+  color: var(--gold);
+}
+.olx-logo-text small {
+  color: var(--olx-soft);
+}
+.nav-links a {
+  color: var(--olx-muted);
+}
+.nav-links a:hover {
+  color: var(--gold-light);
+}
+.header-icon-btn {
+  border-color: var(--line-strong);
+  color: var(--gold-light);
+}
+.header-icon-btn.active {
+  background: rgba(212, 176, 114, 0.16);
+  border-color: var(--gold);
+  color: var(--gold);
+}
+.fav-badge {
+  background: var(--gold);
+  color: var(--ink);
+}
+
+/* ---------- Кнопки ---------- */
+.btn-olx-primary,
+.btn-olx-search,
+.bk-submit {
+  border: 0;
+  background: var(--gold-grad);
+  background-size: 160% 100%;
+  color: #17120c;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  box-shadow: 0 8px 24px rgba(212, 176, 114, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  transition: background-position 0.4s, box-shadow 0.2s, transform 0.15s;
+}
+.btn-olx-primary:hover,
+.btn-olx-search:hover,
+.bk-submit:hover:not(:disabled) {
+  background: var(--gold-grad);
+  background-size: 160% 100%;
+  background-position: 100% 0;
+  color: #17120c;
+  box-shadow: 0 12px 32px rgba(212, 176, 114, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+.btn-olx-white {
+  background: transparent;
+  color: var(--gold-light);
+  border: 1px solid var(--line-strong);
+  box-shadow: none;
+}
+.btn-olx-white:hover {
+  background: rgba(212, 176, 114, 0.12);
+  color: var(--gold-light);
+}
+.btn-olx-outline-sm {
+  background: transparent;
+  border-color: var(--line-strong);
+  color: var(--gold-light);
+}
+.btn-olx-outline-sm:hover {
+  background: rgba(212, 176, 114, 0.12);
+  border-color: var(--gold);
+  color: var(--gold-light);
+}
+
+/* ---------- Заставка ---------- */
+.intro-splash {
+  background:
+    radial-gradient(circle at 30% 20%, rgba(212, 176, 114, 0.22) 0%, rgba(212, 176, 114, 0) 55%),
+    radial-gradient(circle at 75% 80%, rgba(156, 122, 60, 0.2) 0%, rgba(156, 122, 60, 0) 55%),
+    var(--ink);
+}
+.intro-flower {
+  color: var(--gold);
+}
+.intro-logo {
+  background: var(--gold-grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.intro-sub {
+  color: var(--olx-muted);
+}
+.intro-line {
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+}
+.intro-petals span {
+  background: linear-gradient(135deg, #f0dcae, #9c7a3c);
+}
+
+/* ---------- Главный баннер ---------- */
+.hero {
+  position: relative;
+  background:
+    linear-gradient(180deg, rgba(12, 10, 9, 0) 70%, var(--ink) 100%),
+    radial-gradient(700px 420px at 78% 40%, rgba(212, 176, 114, 0.2), rgba(212, 176, 114, 0) 70%);
+}
+.hero-deco-1 {
+  background: radial-gradient(circle, rgba(212, 176, 114, 0.28), rgba(212, 176, 114, 0) 70%);
+}
+.hero-deco-2 {
+  background: radial-gradient(circle, rgba(156, 122, 60, 0.26), rgba(156, 122, 60, 0) 70%);
+}
+.hero-kicker {
+  background: rgba(212, 176, 114, 0.08);
+  border: 1px solid var(--line-strong);
+  color: var(--gold-light);
+  box-shadow: none;
+  letter-spacing: 0.04em;
+}
+.hero-title {
+  color: #f8f2e8;
+}
+.hero-title em {
+  background: var(--gold-grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.hero-lead {
+  color: var(--olx-muted);
+}
+.hero-link {
+  color: var(--gold-light);
+}
+.hero-badges span {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--line);
+  color: var(--olx-muted);
+}
+.hero-badges strong {
+  color: var(--gold-light);
+}
+.hero-photo {
+  border: 1px solid var(--line-strong);
+  outline: 6px solid rgba(20, 17, 15, 0.9);
+  box-shadow: var(--shadow-lg), 0 0 0 7px rgba(212, 176, 114, 0.25);
+}
+.hero-float-card {
+  background: rgba(20, 17, 15, 0.88);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid var(--line-strong);
+  box-shadow: var(--shadow-md);
+}
+.hero-float-card strong {
+  color: var(--olx-text);
+}
+.hero-float-card small {
+  color: var(--olx-muted);
+}
+.hero-float-icon {
+  background: var(--gold-grad);
+  color: #17120c;
+}
+
+/* ---------- Поиск и счётчики ---------- */
+.olx-search-strip {
+  background: transparent;
+  border-bottom: 0;
+}
+.olx-search-box {
+  background: rgba(20, 17, 15, 0.9);
+  border: 1px solid var(--line-strong);
+  box-shadow: var(--shadow-md), 0 0 0 4px rgba(212, 176, 114, 0.05);
+}
+.search-field-main input {
+  color: var(--olx-text);
+}
+.search-field-main input::placeholder {
+  color: var(--olx-soft);
+}
+.search-field-main svg,
+.search-field-loc svg {
+  color: var(--gold);
+}
+.search-field-loc {
+  color: var(--olx-muted);
+  border-color: var(--line);
+}
+.quick-pill {
+  background: rgba(255, 255, 255, 0.03);
+  border-color: var(--line);
+  color: var(--olx-muted);
+}
+.quick-pill strong {
+  color: var(--gold-light);
+}
+.quick-pill-lock {
+  background: rgba(212, 176, 114, 0.08);
+  border-color: var(--line-strong);
+  color: var(--gold-light);
+}
+.dot-live {
+  background: var(--emerald);
+  box-shadow: 0 0 0 4px rgba(134, 211, 162, 0.18);
+}
+
+/* ---------- Заголовки разделов ---------- */
+.olx-section-title,
+.info-band-head h2 {
+  color: #f8f2e8;
+}
+.olx-section-title::after,
+.info-band-head h2::after {
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+}
+
+/* ---------- Рубрики ---------- */
+.olx-categories-section {
+  background: transparent;
+  border-bottom: 0;
+}
+.olx-cat-card {
+  color: var(--olx-muted);
+}
+.olx-cat-card:hover {
+  background: rgba(255, 255, 255, 0.03);
+  box-shadow: none;
+  color: var(--olx-text);
+}
+.olx-cat-card.active {
+  background: linear-gradient(160deg, rgba(212, 176, 114, 0.14), rgba(212, 176, 114, 0.03));
+  border-color: var(--line-strong);
+  box-shadow: var(--shadow-sm);
+  color: var(--gold-light);
+}
+.cat-circle,
+.cat-mint,
+.cat-amber,
+.cat-peach,
+.cat-purple,
+.cat-pink,
+.cat-sky {
+  background: radial-gradient(circle at 30% 25%, #2e2721, #17130f);
+  color: var(--gold);
+  box-shadow: inset 0 0 0 1px var(--line-strong), 0 6px 16px rgba(0, 0, 0, 0.4);
+}
+
+/* ---------- Панель фильтров ---------- */
+.toolbar-left h2,
+#listings-heading {
+  color: #f8f2e8;
+}
+.listings-count {
+  color: var(--olx-soft);
+}
+.olx-check-pill,
+.olx-select,
+.view-switcher {
+  background: var(--ink-2);
+  border-color: var(--line);
+  color: var(--olx-text);
+}
+.olx-select option {
+  background: var(--ink-2);
+  color: var(--olx-text);
+}
+.view-btn {
+  color: var(--olx-soft);
+}
+.view-btn.active {
+  background: var(--gold);
+  color: var(--ink);
+}
+
+/* ---------- Карточки мастеров ---------- */
+.olx-ad-card {
+  background: linear-gradient(160deg, rgba(31, 26, 22, 0.96), rgba(18, 15, 13, 0.96));
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-sm);
+}
+.olx-ad-card:hover {
+  border-color: var(--line-strong);
+  box-shadow: var(--shadow-md), 0 0 0 1px rgba(212, 176, 114, 0.12);
+}
+.ad-thumb {
+  background: #1c1815;
+}
+.ad-scrim {
+  background: linear-gradient(to bottom, rgba(12, 10, 9, 0.55) 0%, rgba(12, 10, 9, 0.02) 45%, rgba(12, 10, 9, 0.8) 100%);
+}
+.ad-top-tag {
+  background: var(--gold-grad);
+  color: #17120c;
+}
+.ad-rating {
+  background: rgba(12, 10, 9, 0.7);
+  color: var(--gold-light);
+  border: 1px solid var(--line);
+}
+.ad-cat-label {
+  background: rgba(12, 10, 9, 0.62);
+  color: var(--gold-light);
+  border: 1px solid var(--line);
+}
+.ad-title-wrap h3 {
+  color: #f8f2e8;
+}
+.ad-subtitle,
+.ad-bio {
+  color: var(--olx-muted);
+}
+.ad-price,
+.ad-svc-price,
+.service-price {
+  color: var(--gold-light);
+}
+.ad-services {
+  background: rgba(0, 0, 0, 0.22);
+  border-color: var(--line);
+}
+.ad-svc-row {
+  border-bottom-color: rgba(212, 176, 114, 0.1);
+}
+.ad-svc-row:last-child {
+  border-bottom: 0;
+}
+.ad-meta {
+  color: var(--olx-soft);
+}
+.ad-meta strong {
+  color: var(--emerald);
+}
+.fav-btn {
+  background: transparent;
+  border-color: var(--line);
+  color: var(--olx-muted);
+}
+.fav-btn:hover {
+  border-color: var(--line-strong);
+  color: var(--gold-light);
+}
+
+/* ---------- Как это работает ---------- */
+.olx-info-band {
+  background:
+    linear-gradient(180deg, rgba(212, 176, 114, 0.06), rgba(212, 176, 114, 0.01)),
+    var(--ink-2);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.info-band-head p {
+  color: var(--olx-muted);
+}
+.step-card {
+  background: linear-gradient(160deg, var(--ink-3), var(--ink-2));
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-sm);
+}
+.step-card h3 {
+  color: var(--olx-text);
+}
+.step-card p {
+  color: var(--olx-muted);
+}
+.step-num {
+  background: var(--gold-grad);
+  color: #17120c;
+}
+
+/* ---------- FAQ ---------- */
+.olx-faq-section {
+  background: transparent;
+}
+.faq-item,
+.ask-card {
+  background: linear-gradient(160deg, var(--ink-3), var(--ink-2));
+  border-color: var(--line);
+  box-shadow: var(--shadow-sm);
+}
+.faq-item.open {
+  border-color: var(--line-strong);
+}
+.faq-trigger {
+  color: var(--olx-text);
+}
+.faq-topic {
+  color: var(--gold);
+}
+.faq-chevron {
+  color: var(--gold);
+}
+.faq-answer,
+.ask-card p {
+  color: var(--olx-muted);
+}
+.ask-card h3 {
+  color: var(--olx-text);
+}
+
+/* ---------- Значки ---------- */
+.badge-teal {
+  background: rgba(212, 176, 114, 0.14);
+  color: var(--gold-light);
+  border: 1px solid var(--line-strong);
+}
+
+/* ---------- Поля ввода ---------- */
+.field input,
+.field select,
+.field textarea,
+.expense-form-bottom input,
+.owner-custom-range input,
+.bk-field input {
+  background: var(--ink-2);
+  border-color: var(--line);
+  color: var(--olx-text);
+}
+.field input::placeholder,
+.field textarea::placeholder,
+.expense-form-bottom input::placeholder,
+.bk-field input::placeholder {
+  color: var(--olx-soft);
+}
+.field input:focus,
+.field select:focus,
+.field textarea:focus,
+.expense-form-bottom input:focus,
+.bk-field input:focus {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 4px rgba(212, 176, 114, 0.14);
+}
+.field select option {
+  background: var(--ink-2);
+}
+input[type="date"]::-webkit-calendar-picker-indicator {
+  filter: invert(0.8) sepia(0.4) saturate(2) hue-rotate(5deg);
+}
+
+/* ---------- Модальные окна ---------- */
+.modal-backdrop {
+  background: rgba(5, 4, 3, 0.74);
+  backdrop-filter: blur(6px);
+}
+.modal-panel {
+  background:
+    radial-gradient(600px 260px at 100% 0%, rgba(212, 176, 114, 0.08), rgba(212, 176, 114, 0) 70%),
+    var(--ink-2);
+  border: 1px solid var(--line);
+  border-top: 1px solid var(--line-strong);
+  box-shadow: var(--shadow-lg);
+}
+.modal-close {
+  background: var(--ink-3);
+  border-color: var(--line);
+  color: var(--gold-light);
+}
+.modal-close:hover {
+  border-color: var(--gold);
+}
+.modal-stylist-head {
+  border-bottom-color: var(--line);
+}
+
+/* ---------- Форма записи ---------- */
+.bk-step-title,
+.bk-summary-title {
+  color: #f8f2e8;
+}
+.bk-num {
+  background: var(--gold-grad);
+  color: #17120c;
+}
+.bk-service,
+.bk-chip,
+.bk-day,
+.bk-time {
+  background: var(--ink-3);
+  border-color: var(--line);
+  color: var(--olx-text);
+}
+.bk-service:hover,
+.bk-day:hover,
+.bk-time:hover:not(:disabled) {
+  border-color: var(--line-strong);
+}
+.bk-service.selected,
+.bk-day.selected {
+  background: linear-gradient(160deg, rgba(212, 176, 114, 0.16), rgba(212, 176, 114, 0.04));
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(212, 176, 114, 0.12);
+  color: var(--gold-light);
+}
+.bk-day strong {
+  color: var(--olx-text);
+}
+.bk-day.selected strong {
+  color: var(--gold-light);
+}
+.bk-service-info small,
+.bk-hint,
+.bk-loading,
+.bk-footnote,
+.bk-sum-row span {
+  color: var(--olx-muted);
+}
+.bk-service-price {
+  color: var(--gold-light);
+}
+.bk-chip.selected,
+.bk-time.selected {
+  background: var(--gold-grad);
+  border-color: transparent;
+  color: #17120c;
+  font-weight: 700;
+}
+.bk-time:disabled {
+  background: transparent;
+  border-color: rgba(212, 176, 114, 0.07);
+  color: #4d443b;
+}
+.bk-summary {
+  background: linear-gradient(170deg, var(--ink-3), #110e0c);
+  border-color: var(--line-strong);
+  box-shadow: var(--shadow-md);
+}
+.bk-sum-row strong,
+.bk-field label {
+  color: var(--olx-text);
+}
+.bk-sum-total {
+  border-top-color: var(--line);
+  color: #f8f2e8;
+}
+.bk-sum-total strong {
+  color: var(--gold-light);
+}
+.bk-submit {
+  color: #17120c;
+}
+.bk-submit:disabled {
+  opacity: 0.35;
+  box-shadow: none;
+}
+
+/* ---------- Талон после записи ---------- */
+.ticket-check {
+  background: rgba(212, 176, 114, 0.14);
+  color: var(--gold);
+}
+.ticket-code {
+  background: rgba(212, 176, 114, 0.06);
+  border-color: var(--gold);
+  color: var(--gold-light);
+}
+.ticket-details {
+  background: var(--ink-3);
+}
+.ticket-row strong {
+  color: var(--olx-text);
+}
+
+/* ---------- Кабинет мастера ---------- */
+.dash-stat-box,
+.owner-kpi {
+  background: linear-gradient(160deg, var(--ink-3), var(--ink-2));
+  border-color: var(--line);
+}
+.dash-stat-box strong,
+.owner-kpi strong {
+  color: var(--olx-text);
+}
+.owner-kpi-accent {
+  border-color: var(--line-strong);
+}
+.client-row,
+.expense-form,
+.demo-cred-btn,
+.finance-period {
+  background: var(--ink-3);
+  border-color: var(--line);
+  color: var(--olx-text);
+}
+.demo-cred-btn:hover {
+  background: rgba(212, 176, 114, 0.1);
+  border-color: var(--line-strong);
+}
+.demo-cred-btn code,
+.demo-creds-title span {
+  color: var(--gold);
+}
+.finance-period.active,
+.owner-tab.active {
+  background: var(--gold-grad);
+  border-color: transparent;
+  color: #17120c;
+  box-shadow: 0 4px 14px rgba(212, 176, 114, 0.22);
+}
+.mini-btn {
+  background: transparent;
+}
+.isolation-banner {
+  background: rgba(212, 176, 114, 0.08);
+  border: 1px solid var(--line);
+  color: var(--gold-light);
+}
+.finance-table-wrap,
+.owner-days,
+.an-top-row {
+  border-color: var(--line);
+}
+.finance-table th,
+.finance-table td {
+  border-bottom-color: var(--line);
+}
+.finance-table th,
+.owner-total-row td {
+  background: var(--ink-3);
+}
+.finance-table .neg {
+  color: var(--rose);
+}
+.finance-table .pos {
+  color: var(--emerald);
+}
+.expense-suggest {
+  background: var(--ink-3);
+  border-color: var(--line-strong);
+  box-shadow: var(--shadow-md);
+}
+.expense-suggest-item:hover,
+.expense-suggest-item.active {
+  background: rgba(212, 176, 114, 0.1);
+}
+
+/* ---------- Аналитика ---------- */
+.owner-tabs {
+  background: var(--ink-3);
+  border-color: var(--line);
+}
+.owner-bar-track {
+  background: rgba(255, 255, 255, 0.05);
+}
+.owner-bar-fill,
+.an-split-bar div {
+  background: linear-gradient(90deg, #8a6a33, var(--gold-light));
+}
+.owner-day-bar {
+  background: linear-gradient(180deg, var(--gold-light), #8a6a33);
+}
+.an-columns .owner-day em {
+  color: var(--gold-light);
+}
+.an-insights ul {
+  background: linear-gradient(135deg, rgba(212, 176, 114, 0.1), rgba(212, 176, 114, 0.02));
+  border-color: var(--line-strong);
+  color: var(--olx-text);
+}
+.an-insights li::marker {
+  color: var(--gold);
+}
+.an-client-split div {
+  background: var(--ink-3);
+}
+.an-client-split strong {
+  color: var(--olx-text);
+}
+.an-rank {
+  background: rgba(212, 176, 114, 0.14);
+  color: var(--gold-light);
+}
+.an-delta.flat {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+/* ---------- Страница салона ---------- */
+.salon-card {
+  background: linear-gradient(170deg, var(--ink-3), var(--ink-2));
+  border: 1px solid var(--line);
+  border-top: 1px solid var(--line-strong);
+  box-shadow: var(--shadow-md);
+}
+
+/* ---------- Подвал, уведомления, пустые состояния ---------- */
+.olx-footer {
+  background: #080706;
+  border-top: 1px solid var(--line);
+  color: var(--olx-muted);
+}
+.footer-inner strong {
+  color: var(--gold-light);
+}
+.footer-salon-link {
+  color: var(--gold);
+}
+.footer-salon-link:hover {
+  color: var(--gold-light);
+}
+.toast {
+  background: var(--ink-3);
+  color: var(--gold-light);
+  border: 1px solid var(--line-strong);
+}
+.empty-state {
+  background: rgba(255, 255, 255, 0.02);
+  border-color: var(--line);
+  color: var(--olx-muted);
+}
+.alert-error {
+  border-color: rgba(240, 138, 152, 0.3);
+}
+
+/* Фото-плашки мастеров без фотографии: тёмное золото вместо розового */
+.ad-thumb,
+.avatar {
+  background:
+    radial-gradient(circle at 30% 20%, rgba(212, 176, 114, 0.35), rgba(212, 176, 114, 0) 60%),
+    linear-gradient(150deg, #2b241d 0%, #120f0c 100%);
+}
+.ad-thumb-svg {
+  color: var(--gold-light);
+  opacity: 0.85;
+}
+/* Свечение баннера: мягко гаснет к низу, без резкого края */
+.hero-deco-1 {
+  -webkit-mask-image: linear-gradient(180deg, #000 40%, transparent 85%);
+  mask-image: linear-gradient(180deg, #000 40%, transparent 85%);
+}
+/* ---------- Без красного и зелёного: только золото, бронза и чёрный ----------
+   «Плюс» (доход, свободен, рост) — светлое золото.
+   «Минус» (расходы, занят, отмены, падение) — приглушённая бронза. */
+:root {
+  --emerald: #ecd3a0;
+  --emerald-bg: rgba(212, 176, 114, 0.16);
+  --rose: #a88a64;
+  --rose-bg: rgba(255, 255, 255, 0.05);
+}
+.dot-live {
+  background: var(--gold);
+  box-shadow: 0 0 0 4px rgba(212, 176, 114, 0.18);
+}
+.btn-status.free {
+  border-color: var(--line-strong);
+}
+.btn-status.busy {
+  border-color: rgba(168, 138, 100, 0.35);
+}
+.ad-status.busy,
+.badge-rose,
+.an-delta.down,
+.btn-status.busy {
+  background: #1d1916;
+  color: var(--rose);
+}
+.alert-error {
+  background: rgba(168, 138, 100, 0.1);
+  border-color: rgba(168, 138, 100, 0.4);
+  color: var(--gold-light);
+}
+.bk-hint.warn {
+  color: var(--gold);
+}
+.mini-btn.done {
+  border-color: var(--gold);
+  color: var(--gold-light);
+}
+.mini-btn.cancel {
+  border-color: rgba(168, 138, 100, 0.5);
+  color: var(--rose);
+}
+/* Вкладка «Мастера» в тёмной теме */
+.ms-form {
+  background: linear-gradient(170deg, var(--ink-3), var(--ink-2));
+  border-color: var(--line-strong);
+}
+.ms-form-title {
+  color: #f8f2e8;
+}
+.ms-row {
+  background: linear-gradient(160deg, var(--ink-3), var(--ink-2));
+  border-color: var(--line);
+}
+.ms-info strong {
+  color: var(--olx-text);
+}
+.ms-avatar {
+  background: radial-gradient(circle at 30% 25%, #2e2721, #17130f);
+  color: var(--gold);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+.ms-info code,
+.ms-link {
+  color: var(--gold);
+}
+.ms-photo {
+  border-color: var(--line-strong);
+  background: var(--ink-2);
+}
+.ms-photo:hover {
+  border-color: var(--gold);
+  color: var(--gold-light);
+}
+.ms-service-row input,
+.ms-num input {
+  background: var(--ink-2);
+  border-color: var(--line);
+  color: var(--olx-text);
+}
+.ms-service-row input:focus,
+.ms-num input:focus {
+  outline: none;
+  border-color: var(--gold);
+}
+.photo-initials {
+  color: var(--gold-light);
+}
+.ms-remove {
+  border-color: var(--line);
+}
+.cabinet-register-cta {
+  border-color: var(--line-strong);
+  background: rgba(212, 176, 114, 0.05);
+}
+.cabinet-register-cta strong {
+  color: var(--gold-light);
+}
+.ms-salon-pin {
+  border-top-color: var(--line);
+}
+.pin-form {
+  background: linear-gradient(170deg, var(--ink-3), var(--ink-2));
+  border-color: var(--line-strong);
+}
+.pin-form-head strong {
+  color: var(--gold-light);
+}
