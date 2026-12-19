@@ -1153,6 +1153,53 @@ def owner_delete_faq(h, query, fid):
     h.send_json(HTTPStatus.OK, {"ok": True})
 
 
+@route("POST", r"/api/owner/clients/forget")
+def owner_forget_client(h, query):
+    """Удаление данных клиента по его просьбе: имя и телефон стираются из всех записей и отзывов.
+
+    Суммы и даты визитов остаются (нужны для отчётов), но больше не связаны с человеком.
+    Предстоящие записи клиента отменяются.
+    """
+    data = h.read_json_body(max_bytes=2_000) or {}
+    key = scheduling.phone_digits(data.get("phone", ""))
+    if len(key) != 10:
+        h.send_json(HTTPStatus.BAD_REQUEST, {"error": "Укажите телефон клиента полностью"})
+        return
+    conn = h.connect()
+    try:
+        if not _require_owner(h, conn):
+            return
+        rows = conn.execute("SELECT id, client_phone, status, booking_date FROM bookings").fetchall()
+        ids = [r["id"] for r in rows if scheduling.phone_digits(r["client_phone"]) == key]
+        if not ids:
+            h.send_json(HTTPStatus.NOT_FOUND, {"error": "Записей с этим номером нет"})
+            return
+        marks = ",".join("?" * len(ids))
+        today = date.today().isoformat()
+        cancelled = conn.execute(
+            f"""UPDATE bookings SET status = 'cancelled', cancelled_by = 'salon'
+                WHERE id IN ({marks}) AND status = 'confirmed' AND booking_date >= ?""",
+            (*ids, today),
+        ).rowcount
+        conn.execute(
+            f"UPDATE bookings SET client_name = 'Клиент удалён', client_phone = '', note = '' WHERE id IN ({marks})",
+            ids,
+        )
+        conn.execute(f"UPDATE reviews SET client_name = 'Гость' WHERE booking_id IN ({marks})", ids)
+        conn.commit()
+    finally:
+        conn.close()
+    h.send_json(
+        HTTPStatus.OK,
+        {
+            "ok": True,
+            "bookings": len(ids),
+            "cancelled": cancelled,
+            "message": f"Данные клиента удалены из {len(ids)} записей" + (f", отменено предстоящих: {cancelled}" if cancelled else ""),
+        },
+    )
+
+
 STATUS_RU = {"confirmed": "Принято", "completed": "Выполнено", "cancelled": "Отменено"}
 
 

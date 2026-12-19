@@ -597,6 +597,18 @@ async function loadSettings() {
 }
 
 function setupSettings() {
+  document.getElementById("forget-btn").addEventListener("click", async () => {
+    const phone = document.getElementById("forget-phone").value.trim();
+    if (!phone) return showToast("Укажите телефон клиента");
+    if (!confirm(`Удалить имя и телефон клиента ${phone} из всех записей? Отменить это нельзя.`)) return;
+    try {
+      const res = await ownerFetch("/api/owner/clients/forget", { method: "POST", body: JSON.stringify({ phone }) });
+      document.getElementById("forget-phone").value = "";
+      showToast(res.message);
+    } catch (err) {
+      showToast(err.message);
+    }
+  });
   document.getElementById("settings-form").addEventListener("submit", async (e) => {
     e.preventDefault();
     const errEl = document.getElementById("settings-error");

@@ -10,7 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/styles.css?v=19" />
   <link rel="stylesheet" href="/theme.css?v=5" />
-  <link rel="stylesheet" href="/features.css?v=2" />
+  <link rel="stylesheet" href="/features.css?v=3" />
 </head>
 <body class="salon-page">
   <header class="olx-header">
@@ -123,6 +123,15 @@
               <p class="ms-help" id="st-telegram-status"></p>
             </div>
 
+            <div class="settings-card">
+              <h3>Удалить данные клиента</h3>
+              <p class="ms-help">Если клиент попросил удалить его данные: имя и телефон сотрутся из всех записей и отзывов, предстоящие записи отменятся. Суммы визитов в отчётах останутся. Отменить это нельзя.</p>
+              <div class="settings-grid">
+                <div class="field"><label for="forget-phone">Телефон клиента</label><input id="forget-phone" type="tel" maxlength="30" placeholder="+7 701 123 45 67" /></div>
+              </div>
+              <div class="ms-actions"><button id="forget-btn" type="button" class="btn-olx-outline-sm">Удалить данные</button></div>
+            </div>
+
             <div id="settings-error" class="alert-error hidden"></div>
             <div class="ms-actions"><button type="submit" class="btn-olx-primary">Сохранить настройки</button></div>
           </form>
@@ -221,6 +230,6 @@
 
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
   <script src="/master-form.js?v=4"></script>
-  <script src="/salon.js?v=7"></script>
+  <script src="/salon.js?v=8"></script>
 </body>
 </html>

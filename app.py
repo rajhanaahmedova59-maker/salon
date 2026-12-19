@@ -1076,10 +1076,17 @@ class RateLimiter:
             return True
 
 
+# Адреса своих прокси (Nginx, Caddy), через запятую. Только им верим в X-Forwarded-For.
+TRUSTED_PROXIES = {
+    p.strip() for p in os.environ.get("SALON_TRUSTED_PROXIES", "127.0.0.1,::1").split(",") if p.strip()
+}
+
+
 def owner_pin_matches(pin: str) -> bool:
     """PIN салона не задан — вход владельца закрыт полностью."""
     current = OWNER_PIN
-    return bool(current) and bool(pin) and hmac.compare_digest(pin, current)
+    # байты, а не str: compare_digest падает на не-ASCII (например, PIN кириллицей)
+    return bool(current) and bool(pin) and hmac.compare_digest(str(pin).encode("utf-8"), current.encode("utf-8"))
 
 
 def lock_message(seconds: int) -> str:
@@ -1138,7 +1145,16 @@ def make_handler(db_path: Path):
                 return None
 
         def ip(self) -> str:
-            return self.client_address[0] if self.client_address else ""
+            """Адрес клиента. X-Forwarded-For учитывается, только если запрос пришёл от своего прокси."""
+            peer = self.client_address[0] if self.client_address else ""
+            if peer not in TRUSTED_PROXIES:
+                return peer
+            chain = [p.strip() for p in (self.headers.get("X-Forwarded-For") or "").split(",") if p.strip()]
+            # справа налево: первый адрес, который не наш прокси, и есть клиент
+            for addr in reversed(chain):
+                if addr not in TRUSTED_PROXIES:
+                    return addr
+            return peer
 
         def owner_key(self) -> tuple:
             return ("owner", self.ip())

@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>SAYRAM STYLE — Объявления стилистов Сайрама</title>
+  <title>SAYRAM STYLE — Мастера красоты Сайрама</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/styles.css?v=19" />
   <link rel="stylesheet" href="/theme.css?v=5" />
-  <link rel="stylesheet" href="/features.css?v=2" />
+  <link rel="stylesheet" href="/features.css?v=3" />
 </head>
 <body>
   <!-- Заставка при входе -->
@@ -25,12 +25,17 @@
     </div>
   </div>
   <script>
-    if (sessionStorage.getItem("sayram_intro_seen")) {
-      document.getElementById("intro-splash").remove();
-    } else {
-      sessionStorage.setItem("sayram_intro_seen", "1");
-      setTimeout(() => document.getElementById("intro-splash")?.remove(), 3200);
-    }
+    // заставка только при самом первом визите; нажатие сразу её закрывает
+    (function () {
+      const splash = document.getElementById("intro-splash");
+      if (localStorage.getItem("sayram_intro_seen")) {
+        splash.remove();
+        return;
+      }
+      localStorage.setItem("sayram_intro_seen", "1");
+      splash.addEventListener("click", () => splash.remove());
+      setTimeout(() => splash.isConnected && splash.remove(), 1800);
+    })();
   </script>
 
   <!-- OLX-Style Top Header -->
@@ -44,7 +49,7 @@
       </a>
 
       <nav class="nav-links" aria-label="Навигация">
-        <a href="#listings-section">Объявления</a>
+        <a href="#listings-section">Мастера</a>
         <a href="#how-it-works">Как записаться</a>
         <a href="#faq-section">Вопросы (FAQ)</a>
         <a href="#contacts-section">Контакты</a>
@@ -71,7 +76,7 @@
           <span id="fav-count" class="fav-badge">0</span>
         </button>
 
-        <button id="open-cabinet-btn" class="btn-olx-white" type="button">
+        <button id="open-cabinet-btn" class="btn-olx-white" type="button" title="Кабинет мастера" aria-label="Кабинет мастера">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
             <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
@@ -234,7 +239,7 @@
       <div class="container">
         <div class="olx-toolbar">
           <div class="toolbar-left">
-            <h2 id="listings-heading">Объявления мастеров Сайрама</h2>
+            <h2 id="listings-heading">Мастера Сайрама</h2>
             <span id="listings-count" class="listings-count">Найдено: 8</span>
           </div>
 
@@ -760,10 +765,10 @@
 
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
-  <script src="/i18n.js?v=2"></script>
+  <script src="/i18n.js?v=3"></script>
   <script src="/master-form.js?v=4"></script>
   <script src="/features-ui.js?v=2"></script>
 
-  <script src="/app.js?v=23"></script>
+  <script src="/app.js?v=24"></script>
 </body>
 </html>

@@ -176,7 +176,7 @@ function renderStylists() {
   if (!items.length) {
     container.innerHTML = `
       <div class="empty-state">
-        <strong>Объявлений не найдено.</strong>
+        <strong>Мастера не найдены.</strong>
         <p>Попробуйте изменить поисковый запрос, рубрику или сбросить фильтр «Избранное».</p>
       </div>
     `;
@@ -1508,7 +1508,7 @@ function wireEvents() {
     document.getElementById("fav-filter-btn").classList.toggle("active", state.favoritesOnly);
     document.getElementById("listings-heading").textContent = state.favoritesOnly
       ? "Избранные мастера Сайрама"
-      : "Объявления мастеров Сайрама";
+      : "Мастера Сайрама";
     renderStylists();
     document.getElementById("listings-section").scrollIntoView({ behavior: "smooth" });
   });

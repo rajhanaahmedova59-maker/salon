@@ -895,3 +895,41 @@ img[data-hero-photo]:not([src]) {
   gap: 8px;
   margin-top: 8px;
 }
+
+/* Шапка на узких телефонах: у кнопок только иконки, всё помещается в экран */
+@media (max-width: 520px) {
+  .header-inner {
+    gap: 8px;
+  }
+  .header-actions {
+    gap: 6px;
+    min-width: 0;
+  }
+  .olx-logo {
+    flex: none;
+  }
+  #open-cabinet-btn #cabinet-btn-label,
+  #open-my-booking-btn span {
+    display: none;
+  }
+  #open-cabinet-btn,
+  #open-my-booking-btn {
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    justify-content: center;
+    flex: none;
+  }
+  .header-icon-btn {
+    flex: none;
+  }
+  .lang-btn {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+}
+@media (max-width: 360px) {
+  .header-actions .lang-switch {
+    display: none;
+  }
+}

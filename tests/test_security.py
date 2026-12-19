@@ -29,8 +29,10 @@ class SecurityTests(unittest.TestCase):
     def tearDown(self) -> None:
         self.tmpdir.cleanup()
 
-    def request(self, method, path, body=None, token=None, ip="127.0.0.1", raw_body=None):
+    def request(self, method, path, body=None, token=None, ip="127.0.0.1", raw_body=None, forwarded=None):
         headers = [f"{method} {path} HTTP/1.1", "Host: localhost", "Connection: close"]
+        if forwarded:
+            headers.append(f"X-Forwarded-For: {forwarded}")
         payload = b""
         if raw_body is not None:
             payload = raw_body
@@ -46,7 +48,7 @@ class SecurityTests(unittest.TestCase):
         status = int(head.split(b"\r\n", 1)[0].split(b" ")[1])
         return status, json.loads(resp.decode("utf-8") or "{}")
 
-    def booking(self, time, phone="+7 701 555 44 33", consent=True, ip="127.0.0.1", day=None, svc_index=0):
+    def booking(self, time, phone="+7 701 555 44 33", consent=True, ip="127.0.0.1", day=None, svc_index=0, forwarded=None):
         _, data = self.request("GET", "/api/stylists")
         s1 = next(s for s in data["stylists"] if s["id"] == 1)
         body = {
@@ -59,7 +61,7 @@ class SecurityTests(unittest.TestCase):
         }
         if consent is not None:
             body["consent"] = consent
-        return self.request("POST", "/api/bookings", body, ip=ip)
+        return self.request("POST", "/api/bookings", body, ip=ip, forwarded=forwarded)
 
     def login(self, username, pin, ip="127.0.0.1"):
         st, data = self.request("POST", "/api/stylist/login", {"username": username, "pin": pin}, ip=ip)
@@ -287,6 +289,58 @@ class SecurityTests(unittest.TestCase):
         self.assertEqual(st, 201)
         st, _ = self.request("PATCH", f"/api/stylist/bookings/{bid}", {"status": "cancelled"}, token)
         self.assertEqual(st, 409)  # после отзыва статус не меняется
+
+
+    # ---------- второй аудит ----------
+
+    def test_real_client_ip_behind_own_proxy(self) -> None:
+        # за Nginx все запросы приходят с 127.0.0.1, но у клиентов разные адреса
+        for i in range(8):
+            st, err = self.booking(f"{10 + i}:00", phone=f"+7 705 300 00 {i:02d}", forwarded=f"85.117.1.{i}")
+            self.assertEqual(st, 201, err)
+        # один и тот же клиент за прокси по-прежнему упирается в лимит
+        for i in range(5):
+            self.booking(f"{10 + i}:00", phone=f"+7 705 400 00 {i:02d}", forwarded="85.117.9.9", day=self.day_after())
+        st, _ = self.booking("16:00", phone="+7 705 400 00 99", forwarded="85.117.9.9", day=self.day_after())
+        self.assertEqual(st, 429)
+        # чужой сервер не может подделать адрес заголовком: учитывается его собственный IP
+        for i in range(5):
+            self.booking(f"{10 + i}:30", phone=f"+7 705 500 00 {i:02d}", ip="203.0.113.7", forwarded=f"1.1.1.{i}")
+        st, _ = self.booking("17:30", phone="+7 705 500 00 99", ip="203.0.113.7", forwarded="1.1.1.99")
+        self.assertEqual(st, 429)
+
+    def test_non_ascii_owner_pin_does_not_break_request(self) -> None:
+        for pin in ("пароль", "２０２６", "🙂"):
+            st, err = self.request("POST", "/api/owner/login", {"pin": pin})
+            self.assertEqual(st, 401, err)
+            st, _ = self.request("POST", "/api/stylist/login", {"username": "iroda", "pin": pin}, ip="10.3.3.3")
+            self.assertEqual(st, 401)
+        st, err = self.request(
+            "POST", "/api/owner/stylists", {"salon_pin": "кириллица", "name": "X"}, ip="10.4.4.4"
+        )
+        self.assertIn(st, (400, 401))
+
+    def test_owner_deletes_client_data_on_request(self) -> None:
+        st, res = self.booking("15:00")
+        code = res["booking"]["booking_code"]
+        owner = self.owner()
+        st, _ = self.request("POST", "/api/owner/clients/forget", {"phone": "8 701 555 44 33"})
+        self.assertEqual(st, 401)
+        st, _ = self.request("POST", "/api/owner/clients/forget", {"phone": "12"}, owner)
+        self.assertEqual(st, 400)
+        st, out = self.request("POST", "/api/owner/clients/forget", {"phone": "8 701 555 44 33"}, owner)
+        self.assertEqual(st, 200, out)
+        self.assertEqual(out["cancelled"], 1)
+        rows = self.sql("SELECT client_name, client_phone, status FROM bookings WHERE booking_code = ?", (code,))
+        self.assertEqual(rows[0], ("Клиент удалён", "", "cancelled"))
+        st, _ = self.request("POST", "/api/owner/clients/forget", {"phone": "+7 701 555 44 33"}, owner)
+        self.assertEqual(st, 404)
+
+    def test_privacy_page_mentions_telegram(self) -> None:
+        st, _ = self.request("GET", "/api/stylists")
+        html = (ROOT / "static" / "privacy.html").read_text(encoding="utf-8")
+        self.assertIn("Telegram", html)
+        self.assertNotIn("не передаём третьим лицам", html)
 
 
 if __name__ == "__main__":
